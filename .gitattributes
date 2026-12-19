@@ -1,1 +1,3 @@
+# Exclui as evidências de teste da barra de linguagens que contabiliza relatórios html como codgio efetivo do projeto
+
 testes/**/evidencias/** linguist-generated
