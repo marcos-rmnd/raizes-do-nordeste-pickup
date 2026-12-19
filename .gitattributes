@@ -1,3 +1,6 @@
-# Exclui as evidências de teste da barra de linguagens que contabiliza relatórios html como codgio efetivo do projeto
+# Relatórios e evidências de teste: ficam no repositório para a avaliação, mas são gerados pelas ferramentas e não entram na barra de linguagens do GitHub.
 
-testes/**/evidencias/** linguist-generated
+testes/pytest/evidencias/*.html linguist-generated
+testes/pytest/evidencias/cobertura/* linguist-generated
+testes/playwright/evidencias/*.html linguist-generated
+testes/owasp_zap/evidencias/*.html linguist-generated
