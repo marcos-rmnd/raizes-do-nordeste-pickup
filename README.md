@@ -53,6 +53,12 @@ testes/              uma pasta por ferramenta, cada uma com os testes e a pasta 
 .gitattributes       marca os relatórios das pastas evidencias/ como gerados, para não contarem na barra de linguagens do GitHub
 ```
 
+## Pré-requisitos
+
+- **Python 3.10 ou mais novo**: roda a API e os testes Pytest e Playwright. As bibliotecas são instaladas pelo `requirements.txt`.
+- **k6**: necessário só para os testes de carga e pico (NF01 e NF02). No Windows: `winget install k6 --source winget`. Depois de instalar, feche e abra o terminal (ou a IDE) para o comando `k6` ser reconhecido.
+- **OWASP ZAP**: necessário só para a varredura de segurança (NF03). Download em https://www.zaproxy.org/download/. O `zap.bat` fica na pasta de instalação do ZAP, então rode o comando de dentro dela ou use o caminho completo.
+
 ## Como rodar
 
 Precisa de Python 3.10 ou mais novo.
@@ -61,8 +67,14 @@ Precisa de Python 3.10 ou mais novo.
 python -m venv .venv
 .venv\Scripts\activate
 pip install -r requirements.txt
-playwright install chromium
+python -m playwright install chromium
 python run.py
+```
+
+Se o PowerShell bloquear a ativação do `.venv` com um erro de execução de scripts, rode este comando uma vez, responda **S** e ative de novo:
+
+```
+Set-ExecutionPolicy -Scope CurrentUser RemoteSigned
 ```
 
 A tela fica em http://127.0.0.1:5000.
