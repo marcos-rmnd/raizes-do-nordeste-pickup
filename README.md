@@ -1,4 +1,4 @@
-# Raízes do Nordeste - Pedido Pick-up
+# Raízes do Nordeste - Pedido pick-up
 
 API mínima da feature escolhida no Projeto Multidisciplinar (Qualidade de Software - UNINTER):
 pedido Pick-up com reserva de estoque e pagamento simulado (mock).
@@ -86,25 +86,25 @@ Exemplo de pedido:
 
 ## Gerando as evidências
 
-Relatório dos testes (EVID-02, 05, 08, 09 e 10) 'relatório do Pytest':
+Relatório dos testes (EVID-02, 05, 08, 09 e 10) 'relatório do Pytest', salvo em [testes/pytest/evidencias/](testes/pytest/evidencias/):
 
 ```
 pytest -v testes/pytest --html=testes/pytest/evidencias/relatorio_pytest.html --self-contained-html
 ```
 
-Cobertura (EVID-07):
+Cobertura (EVID-07), salva em [testes/pytest/evidencias/cobertura/](testes/pytest/evidencias/cobertura/):
 
 ```
 pytest testes/pytest --cov=app --cov-report=term --cov-report=html:testes/pytest/evidencias/cobertura
 ```
 
-Prints do celular e das telas de 360 a 1280 px (EVID-04), salvos em `testes/playwright/evidencias/`:
+Prints do celular e das telas de 360 a 1280 px (EVID-04), salvos em [testes/playwright/evidencias/](testes/playwright/evidencias/):
 
 ```
 pytest testes/playwright -v --html=testes/playwright/evidencias/relatorio_nf04.html --self-contained-html
 ```
 
-Carga e pico com k6 (EVID-01 e EVID-06). Apagar o `raizes.db` antes e subir a API com bastante estoque:
+Carga e pico com k6 (EVID-01 e EVID-06), salvos em [testes/k6/evidencias/](testes/k6/evidencias/). Apagar o `raizes.db` antes e subir a API com bastante estoque:
 
 ```
 $env:ESTOQUE_TAPIOCA=1000000
@@ -113,44 +113,46 @@ k6 run --summary-export=testes/k6/evidencias/k6_carga_execucao2.json testes/k6/c
 k6 run --summary-export=testes/k6/evidencias/k6_pico_execucao3.json testes/k6/pico.js
 ```
 
-Logs (EVID-03): o teste `test_nf03_logs_sem_dados_pessoais` verifica o arquivo de log. A varredura completa
-envia 100 pedidos com CPF, e-mail e telefone e procura esses dados no log:
+Logs (EVID-03): o teste `test_nf03_logs_sem_dados_pessoais`, em [testes/pytest/test_logs.py](testes/pytest/test_logs.py), verifica o arquivo de log. A varredura completa
+envia 100 pedidos com CPF, e-mail e telefone e procura esses dados no log. O resultado fica em [testes/python/evidencias/](testes/python/evidencias/):
 
 ```
 python testes/python/varrer_logs.py > testes/python/evidencias/nf03_varredura_logs.txt
 ```
 
-A varredura do OWASP ZAP é feita com a API rodando:
+A varredura do OWASP ZAP é feita com a API rodando. Os relatórios ficam em [testes/owasp_zap/evidencias/](testes/owasp_zap/evidencias/):
 
 ```
 zap.bat -cmd -quickurl http://127.0.0.1:5000 -quickout testes/owasp_zap/evidencias/zap_relatorio_execucao3.html
 ```
 
-Contraste das cores (WCAG 2.1 AA): `testes/playwright/test_contraste.py` mede cada texto da tela e salva
-`testes/playwright/evidencias/contraste_wcag.txt`.
+Contraste das cores (WCAG 2.1 AA): [testes/playwright/test_contraste.py](testes/playwright/test_contraste.py) mede cada texto da tela e salva
+[testes/playwright/evidencias/contraste_wcag.txt](testes/playwright/evidencias/contraste_wcag.txt).
+
+Prints tirados à mão (LGPD e telas): [testes/manual/evidencias/](testes/manual/evidencias/).
 
 ## Mapa dos testes
 
-Os testes Pytest ficam em `testes/pytest/`. Os outros caminhos são a partir da pasta `testes/`.
+Os testes Pytest ficam em [testes/pytest/](testes/pytest/). Os outros caminhos são a partir da pasta [testes/](testes/).
 
-| Cenário | Teste                                                                               |
-| ------- | ----------------------------------------------------------------------------------- |
-| CT01    | test_pedidos.py::test_ct01_criar_pedido_pickup                                      |
-| CT02    | test_pedidos.py::test_ct02_produto_sem_estoque                                      |
-| CT03    | test_pedidos.py::test_ct03_quantidade_zero                                          |
-| CT04    | test_pagamento.py::test_ct04_pagamento_aprovado                                     |
-| CT05    | test_pagamento.py::test_ct05_pagamento_recusado                                     |
-| CT06    | test_pagamento.py::test_ct06_servico_de_pagamento_sem_resposta                      |
-| CT07    | test_pedidos.py::test_ct07_mesma_chave_de_idempotencia                              |
-| CT08    | test_pedidos.py::test_ct08_dois_pedidos_ao_mesmo_tempo                              |
-| CT09    | test_pedidos.py::test_ct09_pedido_no_totem_sem_dados_pessoais                       |
-| CT10    | test_pedidos.py::test_ct10_atendente_desconto_acima_do_limite                       |
-| CT11    | test_login.py::test_ct11_bloqueio_apos_5_senhas_erradas                             |
-| CT12    | test_pagamento.py::test_ct12_sem_adesao_a_fidelidade                                |
-| NF01    | k6/carga.js                                                                         |
-| NF02    | k6/pico.js                                                                          |
-| NF03    | test_logs.py::test_nf03_logs_sem_dados_pessoais + python/varrer_logs.py + OWASP ZAP |
-| NF04    | playwright/test_nf04_celular.py                                                     |
+| Cenário | Teste |
+| ------- | ----- |
+| CT01 | [test_pedidos.py](testes/pytest/test_pedidos.py)::test_ct01_criar_pedido_pickup |
+| CT02 | [test_pedidos.py](testes/pytest/test_pedidos.py)::test_ct02_produto_sem_estoque |
+| CT03 | [test_pedidos.py](testes/pytest/test_pedidos.py)::test_ct03_quantidade_zero |
+| CT04 | [test_pagamento.py](testes/pytest/test_pagamento.py)::test_ct04_pagamento_aprovado |
+| CT05 | [test_pagamento.py](testes/pytest/test_pagamento.py)::test_ct05_pagamento_recusado |
+| CT06 | [test_pagamento.py](testes/pytest/test_pagamento.py)::test_ct06_servico_de_pagamento_sem_resposta |
+| CT07 | [test_pedidos.py](testes/pytest/test_pedidos.py)::test_ct07_mesma_chave_de_idempotencia |
+| CT08 | [test_pedidos.py](testes/pytest/test_pedidos.py)::test_ct08_dois_pedidos_ao_mesmo_tempo |
+| CT09 | [test_pedidos.py](testes/pytest/test_pedidos.py)::test_ct09_pedido_no_totem_sem_dados_pessoais |
+| CT10 | [test_pedidos.py](testes/pytest/test_pedidos.py)::test_ct10_atendente_desconto_acima_do_limite |
+| CT11 | [test_login.py](testes/pytest/test_login.py)::test_ct11_bloqueio_apos_5_senhas_erradas |
+| CT12 | [test_pagamento.py](testes/pytest/test_pagamento.py)::test_ct12_sem_adesao_a_fidelidade |
+| NF01 | [k6/carga.js](testes/k6/carga.js) |
+| NF02 | [k6/pico.js](testes/k6/pico.js) |
+| NF03 | [test_logs.py](testes/pytest/test_logs.py)::test_nf03_logs_sem_dados_pessoais + [python/varrer_logs.py](testes/python/varrer_logs.py) + [OWASP ZAP](testes/owasp_zap/evidencias/) |
+| NF04 | [playwright/test_nf04_celular.py](testes/playwright/test_nf04_celular.py) |
 
 ## Limitações
 
