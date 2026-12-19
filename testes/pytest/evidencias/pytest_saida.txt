@@ -1,0 +1,87 @@
+============================= test session starts =============================
+platform win32 -- Python 3.12.10, pytest-8.3.3, pluggy-1.7.0 -- C:\Users\aneli\Downloads\UNINTER\raizes-pickup\.venv\Scripts\python.exe
+cachedir: .pytest_cache
+metadata: {'Python': '3.12.10', 'Platform': 'Windows-11-10.0.26300-SP0', 'Packages': {'pytest': '8.3.3', 'pluggy': '1.7.0'}, 'Plugins': {'base-url': '2.1.0', 'cov': '5.0.0', 'html': '4.1.1', 'metadata': '3.1.1', 'playwright': '0.5.2'}, 'JAVA_HOME': 'C:\\Program Files\\Microsoft\\jdk-21.0.13.103-hotspot\\', 'Base URL': ''}
+rootdir: C:\Users\aneli\Downloads\UNINTER\raizes-pickup
+configfile: pytest.ini
+plugins: base-url-2.1.0, cov-5.0.0, html-4.1.1, metadata-3.1.1, playwright-0.5.2
+collecting ... collected 59 items
+
+testes/pytest/test_dominio.py::test_itens_vazios PASSED                  [  1%]
+testes/pytest/test_dominio.py::test_quantidade_negativa PASSED           [  3%]
+testes/pytest/test_dominio.py::test_quantidade_texto PASSED              [  5%]
+testes/pytest/test_dominio.py::test_desconto_ate_10_atendente PASSED     [  6%]
+testes/pytest/test_dominio.py::test_desconto_11_atendente PASSED         [  8%]
+testes/pytest/test_dominio.py::test_desconto_gerente PASSED              [ 10%]
+testes/pytest/test_dominio.py::test_desconto_invalido PASSED             [ 11%]
+testes/pytest/test_dominio.py::test_calcular_total PASSED                [ 13%]
+testes/pytest/test_dominio.py::test_pontos_sem_adesao PASSED             [ 15%]
+testes/pytest/test_dominio.py::test_pontos_com_adesao PASSED             [ 16%]
+testes/pytest/test_dominio.py::test_produto_sazonal_fora_do_periodo PASSED [ 18%]
+testes/pytest/test_dominio.py::test_produto_inativo PASSED               [ 20%]
+testes/pytest/test_dominio.py::test_rn01_reserva_vence_em_15_minutos PASSED [ 22%]
+testes/pytest/test_dominio.py::test_codigo_retirada PASSED               [ 23%]
+testes/pytest/test_fidelidade.py::test_rf05_cancelar_fidelidade_a_qualquer_momento PASSED [ 25%]
+testes/pytest/test_fidelidade.py::test_rf05_cancelamento_da_fidelidade_fica_na_auditoria_sem_telefone_completo PASSED [ 27%]
+testes/pytest/test_fidelidade.py::test_rf05_cancelar_fidelidade_sem_telefone PASSED [ 28%]
+testes/pytest/test_login.py::test_login_correto PASSED                   [ 30%]
+testes/pytest/test_login.py::test_ct11_bloqueio_apos_5_senhas_erradas PASSED [ 32%]
+testes/pytest/test_login.py::test_ct11_usuario_inexistente_tem_mesma_mensagem PASSED [ 33%]
+testes/pytest/test_logs.py::test_nf03_logs_sem_dados_pessoais PASSED     [ 35%]
+testes/pytest/test_logs.py::test_nf03_dados_digitados_no_nome_e_na_observacao PASSED [ 37%]
+testes/pytest/test_logs.py::test_aviso_de_pedido_pago_com_telefone_mascarado PASSED [ 38%]
+testes/pytest/test_logs.py::test_rq08_toda_resposta_tem_request_id PASSED [ 40%]
+testes/pytest/test_logs.py::test_nf03_cabecalhos_de_seguranca PASSED     [ 42%]
+testes/pytest/test_logs.py::test_mascarar_cpf PASSED                     [ 44%]
+testes/pytest/test_logs.py::test_mascarar_email PASSED                   [ 45%]
+testes/pytest/test_logs.py::test_mascarar_telefone PASSED                [ 47%]
+testes/pytest/test_pagamento.py::test_ct04_pagamento_aprovado PASSED     [ 49%]
+testes/pytest/test_pagamento.py::test_ct05_pagamento_recusado PASSED     [ 50%]
+testes/pytest/test_pagamento.py::test_ct05_tentar_de_novo_depois_de_recusado PASSED [ 52%]
+testes/pytest/test_pagamento.py::test_ct06_servico_de_pagamento_sem_resposta PASSED [ 54%]
+testes/pytest/test_pagamento.py::test_pagamento_com_mesma_chave_nao_cobra_duas_vezes PASSED [ 55%]
+testes/pytest/test_pagamento.py::test_pedido_pago_nao_pode_ser_pago_de_novo PASSED [ 57%]
+testes/pytest/test_pagamento.py::test_forma_de_pagamento_vai_para_o_mock PASSED [ 59%]
+testes/pytest/test_pagamento.py::test_forma_de_pagamento_invalida PASSED [ 61%]
+testes/pytest/test_pagamento.py::test_pagamento_sem_forma PASSED         [ 62%]
+testes/pytest/test_pagamento.py::test_pagar_pedido_inexistente PASSED    [ 64%]
+testes/pytest/test_pagamento.py::test_ct12_sem_adesao_a_fidelidade PASSED [ 66%]
+testes/pytest/test_pagamento.py::test_ct12_com_adesao_ganha_pontos PASSED [ 67%]
+testes/pytest/test_pedidos.py::test_ct01_criar_pedido_pickup PASSED      [ 69%]
+testes/pytest/test_pedidos.py::test_ct02_produto_sem_estoque PASSED      [ 71%]
+testes/pytest/test_pedidos.py::test_ct03_quantidade_zero PASSED          [ 72%]
+testes/pytest/test_pedidos.py::test_ct07_mesma_chave_de_idempotencia PASSED [ 74%]
+testes/pytest/test_pedidos.py::test_ct08_dois_pedidos_ao_mesmo_tempo PASSED [ 76%]
+testes/pytest/test_pedidos.py::test_ct09_pedido_no_totem_sem_dados_pessoais PASSED [ 77%]
+testes/pytest/test_pedidos.py::test_ct09_totem_sem_nome PASSED           [ 79%]
+testes/pytest/test_pedidos.py::test_ct10_atendente_desconto_acima_do_limite PASSED [ 81%]
+testes/pytest/test_pedidos.py::test_ct10_gerente_pode_dar_desconto_maior PASSED [ 83%]
+testes/pytest/test_pedidos.py::test_balcao_sem_login PASSED              [ 84%]
+testes/pytest/test_pedidos.py::test_pickup_sem_telefone PASSED           [ 86%]
+testes/pytest/test_pedidos.py::test_pickup_telefone_sem_11_numeros PASSED [ 88%]
+testes/pytest/test_pedidos.py::test_canal_invalido PASSED                [ 89%]
+testes/pytest/test_pedidos.py::test_item_com_observacao PASSED           [ 91%]
+testes/pytest/test_pedidos.py::test_observacao_muito_grande PASSED       [ 93%]
+testes/pytest/test_pedidos.py::test_cardapio_marca_produto_sazonal PASSED [ 94%]
+testes/pytest/test_pedidos.py::test_cardapio_mostra_so_produtos_disponiveis PASSED [ 96%]
+testes/pytest/test_reserva.py::test_rn01_reserva_vencida_devolve_estoque PASSED [ 98%]
+testes/pytest/test_reserva.py::test_rf06_cancelamento_registrado_na_auditoria PASSED [100%]
+
+---------- coverage: platform win32, python 3.12.10-final-0 ----------
+Name                    Stmts   Miss  Cover
+-------------------------------------------
+app\__init__.py            50      0   100%
+app\banco.py               23      0   100%
+app\dominio.py             55      2    96%
+app\mascaramento.py        11      0   100%
+app\mensagens_mock.py       5      0   100%
+app\pagamento_mock.py      10      0   100%
+app\rotas.py               48      2    96%
+app\servicos.py           155      5    97%
+-------------------------------------------
+TOTAL                     357      9    97%
+Coverage HTML written to dir testes/pytest/evidencias/cobertura
+
+
+- Generated html report: file:///C:/Users/aneli/Downloads/UNINTER/raizes-pickup/testes/pytest/evidencias/relatorio_pytest.html -
+============================= 59 passed in 17.74s =============================

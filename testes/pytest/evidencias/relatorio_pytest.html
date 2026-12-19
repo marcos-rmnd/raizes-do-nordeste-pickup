@@ -1,0 +1,1091 @@
+<!DOCTYPE html>
+<html>
+  <head>
+    <meta charset="utf-8"/>
+    <title id="head-title">relatorio_pytest.html</title>
+      <style type="text/css">body {
+  font-family: Helvetica, Arial, sans-serif;
+  font-size: 12px;
+  /* do not increase min-width as some may use split screens */
+  min-width: 800px;
+  color: #999;
+}
+
+h1 {
+  font-size: 24px;
+  color: black;
+}
+
+h2 {
+  font-size: 16px;
+  color: black;
+}
+
+p {
+  color: black;
+}
+
+a {
+  color: #999;
+}
+
+table {
+  border-collapse: collapse;
+}
+
+/******************************
+ * SUMMARY INFORMATION
+ ******************************/
+#environment td {
+  padding: 5px;
+  border: 1px solid #e6e6e6;
+  vertical-align: top;
+}
+#environment tr:nth-child(odd) {
+  background-color: #f6f6f6;
+}
+#environment ul {
+  margin: 0;
+  padding: 0 20px;
+}
+
+/******************************
+ * TEST RESULT COLORS
+ ******************************/
+span.passed,
+.passed .col-result {
+  color: green;
+}
+
+span.skipped,
+span.xfailed,
+span.rerun,
+.skipped .col-result,
+.xfailed .col-result,
+.rerun .col-result {
+  color: orange;
+}
+
+span.error,
+span.failed,
+span.xpassed,
+.error .col-result,
+.failed .col-result,
+.xpassed .col-result {
+  color: red;
+}
+
+.col-links__extra {
+  margin-right: 3px;
+}
+
+/******************************
+ * RESULTS TABLE
+ *
+ * 1. Table Layout
+ * 2. Extra
+ * 3. Sorting items
+ *
+ ******************************/
+/*------------------
+ * 1. Table Layout
+ *------------------*/
+#results-table {
+  border: 1px solid #e6e6e6;
+  color: #999;
+  font-size: 12px;
+  width: 100%;
+}
+#results-table th,
+#results-table td {
+  padding: 5px;
+  border: 1px solid #e6e6e6;
+  text-align: left;
+}
+#results-table th {
+  font-weight: bold;
+}
+
+/*------------------
+ * 2. Extra
+ *------------------*/
+.logwrapper {
+  max-height: 230px;
+  overflow-y: scroll;
+  background-color: #e6e6e6;
+}
+.logwrapper.expanded {
+  max-height: none;
+}
+.logwrapper.expanded .logexpander:after {
+  content: "collapse [-]";
+}
+.logwrapper .logexpander {
+  z-index: 1;
+  position: sticky;
+  top: 10px;
+  width: max-content;
+  border: 1px solid;
+  border-radius: 3px;
+  padding: 5px 7px;
+  margin: 10px 0 10px calc(100% - 80px);
+  cursor: pointer;
+  background-color: #e6e6e6;
+}
+.logwrapper .logexpander:after {
+  content: "expand [+]";
+}
+.logwrapper .logexpander:hover {
+  color: #000;
+  border-color: #000;
+}
+.logwrapper .log {
+  min-height: 40px;
+  position: relative;
+  top: -50px;
+  height: calc(100% + 50px);
+  border: 1px solid #e6e6e6;
+  color: black;
+  display: block;
+  font-family: "Courier New", Courier, monospace;
+  padding: 5px;
+  padding-right: 80px;
+  white-space: pre-wrap;
+}
+
+div.media {
+  border: 1px solid #e6e6e6;
+  float: right;
+  height: 240px;
+  margin: 0 5px;
+  overflow: hidden;
+  width: 320px;
+}
+
+.media-container {
+  display: grid;
+  grid-template-columns: 25px auto 25px;
+  align-items: center;
+  flex: 1 1;
+  overflow: hidden;
+  height: 200px;
+}
+
+.media-container--fullscreen {
+  grid-template-columns: 0px auto 0px;
+}
+
+.media-container__nav--right,
+.media-container__nav--left {
+  text-align: center;
+  cursor: pointer;
+}
+
+.media-container__viewport {
+  cursor: pointer;
+  text-align: center;
+  height: inherit;
+}
+.media-container__viewport img,
+.media-container__viewport video {
+  object-fit: cover;
+  width: 100%;
+  max-height: 100%;
+}
+
+.media__name,
+.media__counter {
+  display: flex;
+  flex-direction: row;
+  justify-content: space-around;
+  flex: 0 0 25px;
+  align-items: center;
+}
+
+.collapsible td:not(.col-links) {
+  cursor: pointer;
+}
+.collapsible td:not(.col-links):hover::after {
+  color: #bbb;
+  font-style: italic;
+  cursor: pointer;
+}
+
+.col-result {
+  width: 130px;
+}
+.col-result:hover::after {
+  content: " (hide details)";
+}
+
+.col-result.collapsed:hover::after {
+  content: " (show details)";
+}
+
+#environment-header h2:hover::after {
+  content: " (hide details)";
+  color: #bbb;
+  font-style: italic;
+  cursor: pointer;
+  font-size: 12px;
+}
+
+#environment-header.collapsed h2:hover::after {
+  content: " (show details)";
+  color: #bbb;
+  font-style: italic;
+  cursor: pointer;
+  font-size: 12px;
+}
+
+/*------------------
+ * 3. Sorting items
+ *------------------*/
+.sortable {
+  cursor: pointer;
+}
+.sortable.desc:after {
+  content: " ";
+  position: relative;
+  left: 5px;
+  bottom: -12.5px;
+  border: 10px solid #4caf50;
+  border-bottom: 0;
+  border-left-color: transparent;
+  border-right-color: transparent;
+}
+.sortable.asc:after {
+  content: " ";
+  position: relative;
+  left: 5px;
+  bottom: 12.5px;
+  border: 10px solid #4caf50;
+  border-top: 0;
+  border-left-color: transparent;
+  border-right-color: transparent;
+}
+
+.hidden, .summary__reload__button.hidden {
+  display: none;
+}
+
+.summary__data {
+  flex: 0 0 550px;
+}
+.summary__reload {
+  flex: 1 1;
+  display: flex;
+  justify-content: center;
+}
+.summary__reload__button {
+  flex: 0 0 300px;
+  display: flex;
+  color: white;
+  font-weight: bold;
+  background-color: #4caf50;
+  text-align: center;
+  justify-content: center;
+  align-items: center;
+  border-radius: 3px;
+  cursor: pointer;
+}
+.summary__reload__button:hover {
+  background-color: #46a049;
+}
+.summary__spacer {
+  flex: 0 0 550px;
+}
+
+.controls {
+  display: flex;
+  justify-content: space-between;
+}
+
+.filters,
+.collapse {
+  display: flex;
+  align-items: center;
+}
+.filters button,
+.collapse button {
+  color: #999;
+  border: none;
+  background: none;
+  cursor: pointer;
+  text-decoration: underline;
+}
+.filters button:hover,
+.collapse button:hover {
+  color: #ccc;
+}
+
+.filter__label {
+  margin-right: 10px;
+}
+
+      </style>
+    
+  </head>
+  <body>
+    <h1 id="title">relatorio_pytest.html</h1>
+    <p>Report generated on 13-Dec-2026 at 13:04:40 by <a href="https://pypi.python.org/pypi/pytest-html">pytest-html</a>
+        v4.1.1</p>
+    <div id="environment-header">
+      <h2>Environment</h2>
+    </div>
+    <table id="environment"></table>
+    <!-- TEMPLATES -->
+      <template id="template_environment_row">
+      <tr>
+        <td></td>
+        <td></td>
+      </tr>
+    </template>
+    <template id="template_results-table__body--empty">
+      <tbody class="results-table-row">
+        <tr id="not-found-message">
+          <td colspan="4">No results found. Check the filters.</th>
+        </tr>
+    </template>
+    <template id="template_results-table__tbody">
+      <tbody class="results-table-row">
+        <tr class="collapsible">
+        </tr>
+        <tr class="extras-row">
+          <td class="extra" colspan="4">
+            <div class="extraHTML"></div>
+            <div class="media">
+              <div class="media-container">
+                  <div class="media-container__nav--left"><</div>
+                  <div class="media-container__viewport">
+                    <img src="" />
+                    <video controls>
+                      <source src="" type="video/mp4">
+                    </video>
+                  </div>
+                  <div class="media-container__nav--right">></div>
+                </div>
+                <div class="media__name"></div>
+                <div class="media__counter"></div>
+            </div>
+            <div class="logwrapper">
+              <div class="logexpander"></div>
+              <div class="log"></div>
+            </div>
+          </td>
+        </tr>
+      </tbody>
+    </template>
+    <!-- END TEMPLATES -->
+    <div class="summary">
+      <div class="summary__data">
+        <h2>Summary</h2>
+        <div class="additional-summary prefix">
+        </div>
+        <p class="run-count">59 tests took 00:00:17.</p>
+        <p class="filter">(Un)check the boxes to filter the results.</p>
+        <div class="summary__reload">
+          <div class="summary__reload__button hidden" onclick="location.reload()">
+            <div>There are still tests running. <br />Reload this page to get the latest results!</div>
+          </div>
+        </div>
+        <div class="summary__spacer"></div>
+        <div class="controls">
+          <div class="filters">
+            <input checked="true" class="filter" name="filter_checkbox" type="checkbox" data-test-result="failed" disabled/>
+            <span class="failed">0 Failed,</span>
+            <input checked="true" class="filter" name="filter_checkbox" type="checkbox" data-test-result="passed" />
+            <span class="passed">59 Passed,</span>
+            <input checked="true" class="filter" name="filter_checkbox" type="checkbox" data-test-result="skipped" disabled/>
+            <span class="skipped">0 Skipped,</span>
+            <input checked="true" class="filter" name="filter_checkbox" type="checkbox" data-test-result="xfailed" disabled/>
+            <span class="xfailed">0 Expected failures,</span>
+            <input checked="true" class="filter" name="filter_checkbox" type="checkbox" data-test-result="xpassed" disabled/>
+            <span class="xpassed">0 Unexpected passes,</span>
+            <input checked="true" class="filter" name="filter_checkbox" type="checkbox" data-test-result="error" disabled/>
+            <span class="error">0 Errors,</span>
+            <input checked="true" class="filter" name="filter_checkbox" type="checkbox" data-test-result="rerun" disabled/>
+            <span class="rerun">0 Reruns</span>
+          </div>
+          <div class="collapse">
+            <button id="show_all_details">Show all details</button>&nbsp;/&nbsp;<button id="hide_all_details">Hide all details</button>
+          </div>
+        </div>
+      </div>
+      <div class="additional-summary summary">
+      </div>
+      <div class="additional-summary postfix">
+      </div>
+    </div>
+    <table id="results-table">
+      <thead id="results-table-head">
+        <tr>
+          <th class="sortable" data-column-type="result">Result</th>
+          <th class="sortable" data-column-type="testId">Test</th>
+          <th class="sortable" data-column-type="duration">Duration</th>
+          <th>Links</th>
+        </tr>
+      </thead>
+    </table>
+  </body>
+  <footer>
+    <div id="data-container" data-jsonblob="{&#34;environment&#34;: {&#34;Python&#34;: &#34;3.12.10&#34;, &#34;Platform&#34;: &#34;Windows-11-10.0.26300-SP0&#34;, &#34;Packages&#34;: {&#34;pytest&#34;: &#34;8.3.3&#34;, &#34;pluggy&#34;: &#34;1.7.0&#34;}, &#34;Plugins&#34;: {&#34;base-url&#34;: &#34;2.1.0&#34;, &#34;cov&#34;: &#34;5.0.0&#34;, &#34;html&#34;: &#34;4.1.1&#34;, &#34;metadata&#34;: &#34;3.1.1&#34;, &#34;playwright&#34;: &#34;0.5.2&#34;}, &#34;JAVA_HOME&#34;: &#34;C:\\Program Files\\Microsoft\\jdk-21.0.13.103-hotspot\\&#34;, &#34;Base URL&#34;: &#34;&#34;}, &#34;tests&#34;: {&#34;testes/pytest/test_dominio.py::test_itens_vazios&#34;: [{&#34;extras&#34;: [], &#34;result&#34;: &#34;Passed&#34;, &#34;testId&#34;: &#34;testes/pytest/test_dominio.py::test_itens_vazios&#34;, &#34;duration&#34;: &#34;4 ms&#34;, &#34;resultsTableRow&#34;: [&#34;&lt;td class=\&#34;col-result\&#34;&gt;Passed&lt;/td&gt;&#34;, &#34;&lt;td class=\&#34;col-testId\&#34;&gt;testes/pytest/test_dominio.py::test_itens_vazios&lt;/td&gt;&#34;, &#34;&lt;td class=\&#34;col-duration\&#34;&gt;4 ms&lt;/td&gt;&#34;, &#34;&lt;td class=\&#34;col-links\&#34;&gt;&lt;/td&gt;&#34;], &#34;log&#34;: &#34;No log output captured.&#34;}], &#34;testes/pytest/test_dominio.py::test_quantidade_negativa&#34;: [{&#34;extras&#34;: [], &#34;result&#34;: &#34;Passed&#34;, &#34;testId&#34;: &#34;testes/pytest/test_dominio.py::test_quantidade_negativa&#34;, &#34;duration&#34;: &#34;1 ms&#34;, &#34;resultsTableRow&#34;: [&#34;&lt;td class=\&#34;col-result\&#34;&gt;Passed&lt;/td&gt;&#34;, &#34;&lt;td class=\&#34;col-testId\&#34;&gt;testes/pytest/test_dominio.py::test_quantidade_negativa&lt;/td&gt;&#34;, &#34;&lt;td class=\&#34;col-duration\&#34;&gt;1 ms&lt;/td&gt;&#34;, &#34;&lt;td class=\&#34;col-links\&#34;&gt;&lt;/td&gt;&#34;], &#34;log&#34;: &#34;No log output captured.&#34;}], &#34;testes/pytest/test_dominio.py::test_quantidade_texto&#34;: [{&#34;extras&#34;: [], &#34;result&#34;: &#34;Passed&#34;, &#34;testId&#34;: &#34;testes/pytest/test_dominio.py::test_quantidade_texto&#34;, &#34;duration&#34;: &#34;1 ms&#34;, &#34;resultsTableRow&#34;: [&#34;&lt;td class=\&#34;col-result\&#34;&gt;Passed&lt;/td&gt;&#34;, &#34;&lt;td class=\&#34;col-testId\&#34;&gt;testes/pytest/test_dominio.py::test_quantidade_texto&lt;/td&gt;&#34;, &#34;&lt;td class=\&#34;col-duration\&#34;&gt;1 ms&lt;/td&gt;&#34;, &#34;&lt;td class=\&#34;col-links\&#34;&gt;&lt;/td&gt;&#34;], &#34;log&#34;: &#34;No log output captured.&#34;}], &#34;testes/pytest/test_dominio.py::test_desconto_ate_10_atendente&#34;: [{&#34;extras&#34;: [], &#34;result&#34;: &#34;Passed&#34;, &#34;testId&#34;: &#34;testes/pytest/test_dominio.py::test_desconto_ate_10_atendente&#34;, &#34;duration&#34;: &#34;1 ms&#34;, &#34;resultsTableRow&#34;: [&#34;&lt;td class=\&#34;col-result\&#34;&gt;Passed&lt;/td&gt;&#34;, &#34;&lt;td class=\&#34;col-testId\&#34;&gt;testes/pytest/test_dominio.py::test_desconto_ate_10_atendente&lt;/td&gt;&#34;, &#34;&lt;td class=\&#34;col-duration\&#34;&gt;1 ms&lt;/td&gt;&#34;, &#34;&lt;td class=\&#34;col-links\&#34;&gt;&lt;/td&gt;&#34;], &#34;log&#34;: &#34;No log output captured.&#34;}], &#34;testes/pytest/test_dominio.py::test_desconto_11_atendente&#34;: [{&#34;extras&#34;: [], &#34;result&#34;: &#34;Passed&#34;, &#34;testId&#34;: &#34;testes/pytest/test_dominio.py::test_desconto_11_atendente&#34;, &#34;duration&#34;: &#34;1 ms&#34;, &#34;resultsTableRow&#34;: [&#34;&lt;td class=\&#34;col-result\&#34;&gt;Passed&lt;/td&gt;&#34;, &#34;&lt;td class=\&#34;col-testId\&#34;&gt;testes/pytest/test_dominio.py::test_desconto_11_atendente&lt;/td&gt;&#34;, &#34;&lt;td class=\&#34;col-duration\&#34;&gt;1 ms&lt;/td&gt;&#34;, &#34;&lt;td class=\&#34;col-links\&#34;&gt;&lt;/td&gt;&#34;], &#34;log&#34;: &#34;No log output captured.&#34;}], &#34;testes/pytest/test_dominio.py::test_desconto_gerente&#34;: [{&#34;extras&#34;: [], &#34;result&#34;: &#34;Passed&#34;, &#34;testId&#34;: &#34;testes/pytest/test_dominio.py::test_desconto_gerente&#34;, &#34;duration&#34;: &#34;1 ms&#34;, &#34;resultsTableRow&#34;: [&#34;&lt;td class=\&#34;col-result\&#34;&gt;Passed&lt;/td&gt;&#34;, &#34;&lt;td class=\&#34;col-testId\&#34;&gt;testes/pytest/test_dominio.py::test_desconto_gerente&lt;/td&gt;&#34;, &#34;&lt;td class=\&#34;col-duration\&#34;&gt;1 ms&lt;/td&gt;&#34;, &#34;&lt;td class=\&#34;col-links\&#34;&gt;&lt;/td&gt;&#34;], &#34;log&#34;: &#34;No log output captured.&#34;}], &#34;testes/pytest/test_dominio.py::test_desconto_invalido&#34;: [{&#34;extras&#34;: [], &#34;result&#34;: &#34;Passed&#34;, &#34;testId&#34;: &#34;testes/pytest/test_dominio.py::test_desconto_invalido&#34;, &#34;duration&#34;: &#34;1 ms&#34;, &#34;resultsTableRow&#34;: [&#34;&lt;td class=\&#34;col-result\&#34;&gt;Passed&lt;/td&gt;&#34;, &#34;&lt;td class=\&#34;col-testId\&#34;&gt;testes/pytest/test_dominio.py::test_desconto_invalido&lt;/td&gt;&#34;, &#34;&lt;td class=\&#34;col-duration\&#34;&gt;1 ms&lt;/td&gt;&#34;, &#34;&lt;td class=\&#34;col-links\&#34;&gt;&lt;/td&gt;&#34;], &#34;log&#34;: &#34;No log output captured.&#34;}], &#34;testes/pytest/test_dominio.py::test_calcular_total&#34;: [{&#34;extras&#34;: [], &#34;result&#34;: &#34;Passed&#34;, &#34;testId&#34;: &#34;testes/pytest/test_dominio.py::test_calcular_total&#34;, &#34;duration&#34;: &#34;1 ms&#34;, &#34;resultsTableRow&#34;: [&#34;&lt;td class=\&#34;col-result\&#34;&gt;Passed&lt;/td&gt;&#34;, &#34;&lt;td class=\&#34;col-testId\&#34;&gt;testes/pytest/test_dominio.py::test_calcular_total&lt;/td&gt;&#34;, &#34;&lt;td class=\&#34;col-duration\&#34;&gt;1 ms&lt;/td&gt;&#34;, &#34;&lt;td class=\&#34;col-links\&#34;&gt;&lt;/td&gt;&#34;], &#34;log&#34;: &#34;No log output captured.&#34;}], &#34;testes/pytest/test_dominio.py::test_pontos_sem_adesao&#34;: [{&#34;extras&#34;: [], &#34;result&#34;: &#34;Passed&#34;, &#34;testId&#34;: &#34;testes/pytest/test_dominio.py::test_pontos_sem_adesao&#34;, &#34;duration&#34;: &#34;1 ms&#34;, &#34;resultsTableRow&#34;: [&#34;&lt;td class=\&#34;col-result\&#34;&gt;Passed&lt;/td&gt;&#34;, &#34;&lt;td class=\&#34;col-testId\&#34;&gt;testes/pytest/test_dominio.py::test_pontos_sem_adesao&lt;/td&gt;&#34;, &#34;&lt;td class=\&#34;col-duration\&#34;&gt;1 ms&lt;/td&gt;&#34;, &#34;&lt;td class=\&#34;col-links\&#34;&gt;&lt;/td&gt;&#34;], &#34;log&#34;: &#34;No log output captured.&#34;}], &#34;testes/pytest/test_dominio.py::test_pontos_com_adesao&#34;: [{&#34;extras&#34;: [], &#34;result&#34;: &#34;Passed&#34;, &#34;testId&#34;: &#34;testes/pytest/test_dominio.py::test_pontos_com_adesao&#34;, &#34;duration&#34;: &#34;1 ms&#34;, &#34;resultsTableRow&#34;: [&#34;&lt;td class=\&#34;col-result\&#34;&gt;Passed&lt;/td&gt;&#34;, &#34;&lt;td class=\&#34;col-testId\&#34;&gt;testes/pytest/test_dominio.py::test_pontos_com_adesao&lt;/td&gt;&#34;, &#34;&lt;td class=\&#34;col-duration\&#34;&gt;1 ms&lt;/td&gt;&#34;, &#34;&lt;td class=\&#34;col-links\&#34;&gt;&lt;/td&gt;&#34;], &#34;log&#34;: &#34;No log output captured.&#34;}], &#34;testes/pytest/test_dominio.py::test_produto_sazonal_fora_do_periodo&#34;: [{&#34;extras&#34;: [], &#34;result&#34;: &#34;Passed&#34;, &#34;testId&#34;: &#34;testes/pytest/test_dominio.py::test_produto_sazonal_fora_do_periodo&#34;, &#34;duration&#34;: &#34;1 ms&#34;, &#34;resultsTableRow&#34;: [&#34;&lt;td class=\&#34;col-result\&#34;&gt;Passed&lt;/td&gt;&#34;, &#34;&lt;td class=\&#34;col-testId\&#34;&gt;testes/pytest/test_dominio.py::test_produto_sazonal_fora_do_periodo&lt;/td&gt;&#34;, &#34;&lt;td class=\&#34;col-duration\&#34;&gt;1 ms&lt;/td&gt;&#34;, &#34;&lt;td class=\&#34;col-links\&#34;&gt;&lt;/td&gt;&#34;], &#34;log&#34;: &#34;No log output captured.&#34;}], &#34;testes/pytest/test_dominio.py::test_produto_inativo&#34;: [{&#34;extras&#34;: [], &#34;result&#34;: &#34;Passed&#34;, &#34;testId&#34;: &#34;testes/pytest/test_dominio.py::test_produto_inativo&#34;, &#34;duration&#34;: &#34;1 ms&#34;, &#34;resultsTableRow&#34;: [&#34;&lt;td class=\&#34;col-result\&#34;&gt;Passed&lt;/td&gt;&#34;, &#34;&lt;td class=\&#34;col-testId\&#34;&gt;testes/pytest/test_dominio.py::test_produto_inativo&lt;/td&gt;&#34;, &#34;&lt;td class=\&#34;col-duration\&#34;&gt;1 ms&lt;/td&gt;&#34;, &#34;&lt;td class=\&#34;col-links\&#34;&gt;&lt;/td&gt;&#34;], &#34;log&#34;: &#34;No log output captured.&#34;}], &#34;testes/pytest/test_dominio.py::test_rn01_reserva_vence_em_15_minutos&#34;: [{&#34;extras&#34;: [], &#34;result&#34;: &#34;Passed&#34;, &#34;testId&#34;: &#34;testes/pytest/test_dominio.py::test_rn01_reserva_vence_em_15_minutos&#34;, &#34;duration&#34;: &#34;1 ms&#34;, &#34;resultsTableRow&#34;: [&#34;&lt;td class=\&#34;col-result\&#34;&gt;Passed&lt;/td&gt;&#34;, &#34;&lt;td class=\&#34;col-testId\&#34;&gt;testes/pytest/test_dominio.py::test_rn01_reserva_vence_em_15_minutos&lt;/td&gt;&#34;, &#34;&lt;td class=\&#34;col-duration\&#34;&gt;1 ms&lt;/td&gt;&#34;, &#34;&lt;td class=\&#34;col-links\&#34;&gt;&lt;/td&gt;&#34;], &#34;log&#34;: &#34;No log output captured.&#34;}], &#34;testes/pytest/test_dominio.py::test_codigo_retirada&#34;: [{&#34;extras&#34;: [], &#34;result&#34;: &#34;Passed&#34;, &#34;testId&#34;: &#34;testes/pytest/test_dominio.py::test_codigo_retirada&#34;, &#34;duration&#34;: &#34;2 ms&#34;, &#34;resultsTableRow&#34;: [&#34;&lt;td class=\&#34;col-result\&#34;&gt;Passed&lt;/td&gt;&#34;, &#34;&lt;td class=\&#34;col-testId\&#34;&gt;testes/pytest/test_dominio.py::test_codigo_retirada&lt;/td&gt;&#34;, &#34;&lt;td class=\&#34;col-duration\&#34;&gt;2 ms&lt;/td&gt;&#34;, &#34;&lt;td class=\&#34;col-links\&#34;&gt;&lt;/td&gt;&#34;], &#34;log&#34;: &#34;No log output captured.&#34;}], &#34;testes/pytest/test_fidelidade.py::test_rf05_cancelar_fidelidade_a_qualquer_momento&#34;: [{&#34;extras&#34;: [], &#34;result&#34;: &#34;Passed&#34;, &#34;testId&#34;: &#34;testes/pytest/test_fidelidade.py::test_rf05_cancelar_fidelidade_a_qualquer_momento&#34;, &#34;duration&#34;: &#34;417 ms&#34;, &#34;resultsTableRow&#34;: [&#34;&lt;td class=\&#34;col-result\&#34;&gt;Passed&lt;/td&gt;&#34;, &#34;&lt;td class=\&#34;col-testId\&#34;&gt;testes/pytest/test_fidelidade.py::test_rf05_cancelar_fidelidade_a_qualquer_momento&lt;/td&gt;&#34;, &#34;&lt;td class=\&#34;col-duration\&#34;&gt;417 ms&lt;/td&gt;&#34;, &#34;&lt;td class=\&#34;col-links\&#34;&gt;&lt;/td&gt;&#34;], &#34;log&#34;: &#34;------------------------------ Captured log call -------------------------------\nINFO     raizes:__init__.py:35 8497b0a1-7fe8-4c3f-995e-e78a8fa65a3b POST /pedidos 201 {&amp;quot;canal&amp;quot;: &amp;quot;PICKUP&amp;quot;, &amp;quot;fidelidade&amp;quot;: true, &amp;quot;itens&amp;quot;: [{&amp;quot;produto_id&amp;quot;: 1, &amp;quot;quantidade&amp;quot;: 1}], &amp;quot;telefone&amp;quot;: &amp;quot;(**) *****-8888&amp;quot;, &amp;quot;unidade_id&amp;quot;: 1}\nINFO     raizes:__init__.py:35 0f73b026-cb36-49ca-bfda-8c3c78139f81 POST /fidelidade/cancelar 200 {&amp;quot;telefone&amp;quot;: &amp;quot;(**) *****-8888&amp;quot;}\nINFO     raizes:mensagens_mock.py:7 AVISO para (**) *****-8888: Pedido 1 pago. C\u00f3digo de retirada: DAFY03\nINFO     raizes:__init__.py:35 33915436-78d5-4c0c-a0e3-83187c36836f POST /pedidos/1/pagamento 200 {&amp;quot;forma&amp;quot;: &amp;quot;PIX&amp;quot;}\n\n&#34;}], &#34;testes/pytest/test_fidelidade.py::test_rf05_cancelamento_da_fidelidade_fica_na_auditoria_sem_telefone_completo&#34;: [{&#34;extras&#34;: [], &#34;result&#34;: &#34;Passed&#34;, &#34;testId&#34;: &#34;testes/pytest/test_fidelidade.py::test_rf05_cancelamento_da_fidelidade_fica_na_auditoria_sem_telefone_completo&#34;, &#34;duration&#34;: &#34;391 ms&#34;, &#34;resultsTableRow&#34;: [&#34;&lt;td class=\&#34;col-result\&#34;&gt;Passed&lt;/td&gt;&#34;, &#34;&lt;td class=\&#34;col-testId\&#34;&gt;testes/pytest/test_fidelidade.py::test_rf05_cancelamento_da_fidelidade_fica_na_auditoria_sem_telefone_completo&lt;/td&gt;&#34;, &#34;&lt;td class=\&#34;col-duration\&#34;&gt;391 ms&lt;/td&gt;&#34;, &#34;&lt;td class=\&#34;col-links\&#34;&gt;&lt;/td&gt;&#34;], &#34;log&#34;: &#34;------------------------------ Captured log call -------------------------------\nINFO     raizes:__init__.py:35 97600185-1bd4-40af-b474-a94a4aca7009 POST /pedidos 201 {&amp;quot;canal&amp;quot;: &amp;quot;PICKUP&amp;quot;, &amp;quot;fidelidade&amp;quot;: true, &amp;quot;itens&amp;quot;: [{&amp;quot;produto_id&amp;quot;: 1, &amp;quot;quantidade&amp;quot;: 1}], &amp;quot;telefone&amp;quot;: &amp;quot;(**) *****-8888&amp;quot;, &amp;quot;unidade_id&amp;quot;: 1}\nINFO     raizes:__init__.py:35 a44e1868-4e29-4c6f-822f-6b01786c4c15 POST /fidelidade/cancelar 200 {&amp;quot;telefone&amp;quot;: &amp;quot;(**) *****-8888&amp;quot;}\n\n&#34;}], &#34;testes/pytest/test_fidelidade.py::test_rf05_cancelar_fidelidade_sem_telefone&#34;: [{&#34;extras&#34;: [], &#34;result&#34;: &#34;Passed&#34;, &#34;testId&#34;: &#34;testes/pytest/test_fidelidade.py::test_rf05_cancelar_fidelidade_sem_telefone&#34;, &#34;duration&#34;: &#34;384 ms&#34;, &#34;resultsTableRow&#34;: [&#34;&lt;td class=\&#34;col-result\&#34;&gt;Passed&lt;/td&gt;&#34;, &#34;&lt;td class=\&#34;col-testId\&#34;&gt;testes/pytest/test_fidelidade.py::test_rf05_cancelar_fidelidade_sem_telefone&lt;/td&gt;&#34;, &#34;&lt;td class=\&#34;col-duration\&#34;&gt;384 ms&lt;/td&gt;&#34;, &#34;&lt;td class=\&#34;col-links\&#34;&gt;&lt;/td&gt;&#34;], &#34;log&#34;: &#34;------------------------------ Captured log call -------------------------------\nINFO     raizes:__init__.py:35 40905cd5-8f22-4b18-a714-a92b4264d0a6 POST /fidelidade/cancelar 422 {}\n\n&#34;}], &#34;testes/pytest/test_login.py::test_login_correto&#34;: [{&#34;extras&#34;: [], &#34;result&#34;: &#34;Passed&#34;, &#34;testId&#34;: &#34;testes/pytest/test_login.py::test_login_correto&#34;, &#34;duration&#34;: &#34;500 ms&#34;, &#34;resultsTableRow&#34;: [&#34;&lt;td class=\&#34;col-result\&#34;&gt;Passed&lt;/td&gt;&#34;, &#34;&lt;td class=\&#34;col-testId\&#34;&gt;testes/pytest/test_login.py::test_login_correto&lt;/td&gt;&#34;, &#34;&lt;td class=\&#34;col-duration\&#34;&gt;500 ms&lt;/td&gt;&#34;, &#34;&lt;td class=\&#34;col-links\&#34;&gt;&lt;/td&gt;&#34;], &#34;log&#34;: &#34;------------------------------ Captured log call -------------------------------\nINFO     raizes:__init__.py:35 f26d85e9-832f-4617-baf8-07986b651fab POST /login 200 {&amp;quot;login&amp;quot;: &amp;quot;atendente&amp;quot;, &amp;quot;senha&amp;quot;: &amp;quot;senha123&amp;quot;}\n\n&#34;}], &#34;testes/pytest/test_login.py::test_ct11_bloqueio_apos_5_senhas_erradas&#34;: [{&#34;extras&#34;: [], &#34;result&#34;: &#34;Passed&#34;, &#34;testId&#34;: &#34;testes/pytest/test_login.py::test_ct11_bloqueio_apos_5_senhas_erradas&#34;, &#34;duration&#34;: &#34;00:00:01&#34;, &#34;resultsTableRow&#34;: [&#34;&lt;td class=\&#34;col-result\&#34;&gt;Passed&lt;/td&gt;&#34;, &#34;&lt;td class=\&#34;col-testId\&#34;&gt;testes/pytest/test_login.py::test_ct11_bloqueio_apos_5_senhas_erradas&lt;/td&gt;&#34;, &#34;&lt;td class=\&#34;col-duration\&#34;&gt;00:00:01&lt;/td&gt;&#34;, &#34;&lt;td class=\&#34;col-links\&#34;&gt;&lt;/td&gt;&#34;], &#34;log&#34;: &#34;------------------------------ Captured log call -------------------------------\nINFO     raizes:__init__.py:35 852f34d2-4466-4be3-bac5-a4ee86a957d1 POST /login 401 {&amp;quot;login&amp;quot;: &amp;quot;cliente&amp;quot;, &amp;quot;senha&amp;quot;: &amp;quot;errada&amp;quot;}\nINFO     raizes:__init__.py:35 30dc8f22-9de5-48c0-921b-fe39e624e1e1 POST /login 401 {&amp;quot;login&amp;quot;: &amp;quot;cliente&amp;quot;, &amp;quot;senha&amp;quot;: &amp;quot;errada&amp;quot;}\nINFO     raizes:__init__.py:35 0c845c4c-9515-4407-aa46-e8c4bb489034 POST /login 401 {&amp;quot;login&amp;quot;: &amp;quot;cliente&amp;quot;, &amp;quot;senha&amp;quot;: &amp;quot;errada&amp;quot;}\nINFO     raizes:__init__.py:35 8d5a6b8a-0dac-4b0c-936b-944f912bc7dd POST /login 401 {&amp;quot;login&amp;quot;: &amp;quot;cliente&amp;quot;, &amp;quot;senha&amp;quot;: &amp;quot;errada&amp;quot;}\nINFO     raizes:__init__.py:35 76b62544-fd2e-4eec-b5fa-4ba414a42ce3 POST /login 401 {&amp;quot;login&amp;quot;: &amp;quot;cliente&amp;quot;, &amp;quot;senha&amp;quot;: &amp;quot;errada&amp;quot;}\nINFO     raizes:__init__.py:35 99adea7e-5b58-41d6-ae45-384ee37d74a8 POST /login 401 {&amp;quot;login&amp;quot;: &amp;quot;cliente&amp;quot;, &amp;quot;senha&amp;quot;: &amp;quot;senha123&amp;quot;}\n\n&#34;}], &#34;testes/pytest/test_login.py::test_ct11_usuario_inexistente_tem_mesma_mensagem&#34;: [{&#34;extras&#34;: [], &#34;result&#34;: &#34;Passed&#34;, &#34;testId&#34;: &#34;testes/pytest/test_login.py::test_ct11_usuario_inexistente_tem_mesma_mensagem&#34;, &#34;duration&#34;: &#34;381 ms&#34;, &#34;resultsTableRow&#34;: [&#34;&lt;td class=\&#34;col-result\&#34;&gt;Passed&lt;/td&gt;&#34;, &#34;&lt;td class=\&#34;col-testId\&#34;&gt;testes/pytest/test_login.py::test_ct11_usuario_inexistente_tem_mesma_mensagem&lt;/td&gt;&#34;, &#34;&lt;td class=\&#34;col-duration\&#34;&gt;381 ms&lt;/td&gt;&#34;, &#34;&lt;td class=\&#34;col-links\&#34;&gt;&lt;/td&gt;&#34;], &#34;log&#34;: &#34;------------------------------ Captured log call -------------------------------\nINFO     raizes:__init__.py:35 6738c7f1-1329-4c38-950d-30ceb1c5f8e4 POST /login 401 {&amp;quot;login&amp;quot;: &amp;quot;naoexiste&amp;quot;, &amp;quot;senha&amp;quot;: &amp;quot;x&amp;quot;}\n\n&#34;}], &#34;testes/pytest/test_logs.py::test_nf03_logs_sem_dados_pessoais&#34;: [{&#34;extras&#34;: [], &#34;result&#34;: &#34;Passed&#34;, &#34;testId&#34;: &#34;testes/pytest/test_logs.py::test_nf03_logs_sem_dados_pessoais&#34;, &#34;duration&#34;: &#34;386 ms&#34;, &#34;resultsTableRow&#34;: [&#34;&lt;td class=\&#34;col-result\&#34;&gt;Passed&lt;/td&gt;&#34;, &#34;&lt;td class=\&#34;col-testId\&#34;&gt;testes/pytest/test_logs.py::test_nf03_logs_sem_dados_pessoais&lt;/td&gt;&#34;, &#34;&lt;td class=\&#34;col-duration\&#34;&gt;386 ms&lt;/td&gt;&#34;, &#34;&lt;td class=\&#34;col-links\&#34;&gt;&lt;/td&gt;&#34;], &#34;log&#34;: &#34;------------------------------ Captured log call -------------------------------\nINFO     raizes:__init__.py:35 teste-nf03 POST /pedidos 201 {&amp;quot;canal&amp;quot;: &amp;quot;PICKUP&amp;quot;, &amp;quot;cpf&amp;quot;: &amp;quot;***.***.***-**&amp;quot;, &amp;quot;email&amp;quot;: &amp;quot;m***@email.com&amp;quot;, &amp;quot;itens&amp;quot;: [{&amp;quot;produto_id&amp;quot;: 1, &amp;quot;quantidade&amp;quot;: 1}], &amp;quot;telefone&amp;quot;: &amp;quot;(**) *****-8888&amp;quot;, &amp;quot;unidade_id&amp;quot;: 1}\n\n&#34;}], &#34;testes/pytest/test_logs.py::test_nf03_dados_digitados_no_nome_e_na_observacao&#34;: [{&#34;extras&#34;: [], &#34;result&#34;: &#34;Passed&#34;, &#34;testId&#34;: &#34;testes/pytest/test_logs.py::test_nf03_dados_digitados_no_nome_e_na_observacao&#34;, &#34;duration&#34;: &#34;374 ms&#34;, &#34;resultsTableRow&#34;: [&#34;&lt;td class=\&#34;col-result\&#34;&gt;Passed&lt;/td&gt;&#34;, &#34;&lt;td class=\&#34;col-testId\&#34;&gt;testes/pytest/test_logs.py::test_nf03_dados_digitados_no_nome_e_na_observacao&lt;/td&gt;&#34;, &#34;&lt;td class=\&#34;col-duration\&#34;&gt;374 ms&lt;/td&gt;&#34;, &#34;&lt;td class=\&#34;col-links\&#34;&gt;&lt;/td&gt;&#34;], &#34;log&#34;: &#34;------------------------------ Captured log call -------------------------------\nINFO     raizes:__init__.py:35 9a127330-5dbe-4f48-aa41-b0a4b3f402a9 POST /pedidos 201 {&amp;quot;canal&amp;quot;: &amp;quot;PICKUP&amp;quot;, &amp;quot;itens&amp;quot;: [{&amp;quot;observacao&amp;quot;: &amp;quot;CPF na nota: ***.***.***-**&amp;quot;, &amp;quot;produto_id&amp;quot;: 1, &amp;quot;quantidade&amp;quot;: 1}], &amp;quot;nome_chamada&amp;quot;: &amp;quot;Maria m***@email.com&amp;quot;, &amp;quot;telefone&amp;quot;: &amp;quot;(**) *****-8888&amp;quot;, &amp;quot;unidade_id&amp;quot;: 1}\n\n&#34;}], &#34;testes/pytest/test_logs.py::test_aviso_de_pedido_pago_com_telefone_mascarado&#34;: [{&#34;extras&#34;: [], &#34;result&#34;: &#34;Passed&#34;, &#34;testId&#34;: &#34;testes/pytest/test_logs.py::test_aviso_de_pedido_pago_com_telefone_mascarado&#34;, &#34;duration&#34;: &#34;390 ms&#34;, &#34;resultsTableRow&#34;: [&#34;&lt;td class=\&#34;col-result\&#34;&gt;Passed&lt;/td&gt;&#34;, &#34;&lt;td class=\&#34;col-testId\&#34;&gt;testes/pytest/test_logs.py::test_aviso_de_pedido_pago_com_telefone_mascarado&lt;/td&gt;&#34;, &#34;&lt;td class=\&#34;col-duration\&#34;&gt;390 ms&lt;/td&gt;&#34;, &#34;&lt;td class=\&#34;col-links\&#34;&gt;&lt;/td&gt;&#34;], &#34;log&#34;: &#34;------------------------------ Captured log call -------------------------------\nINFO     raizes:__init__.py:35 4b259229-fa8e-4018-982b-af03a57098a0 POST /pedidos 201 {&amp;quot;canal&amp;quot;: &amp;quot;PICKUP&amp;quot;, &amp;quot;itens&amp;quot;: [{&amp;quot;produto_id&amp;quot;: 1, &amp;quot;quantidade&amp;quot;: 1}], &amp;quot;telefone&amp;quot;: &amp;quot;(**) *****-8888&amp;quot;, &amp;quot;unidade_id&amp;quot;: 1}\nINFO     raizes:mensagens_mock.py:7 AVISO para (**) *****-8888: Pedido 1 pago. C\u00f3digo de retirada: 4KUQYN\nINFO     raizes:__init__.py:35 edea3ede-301c-4dbe-9b3a-1529112de465 POST /pedidos/1/pagamento 200 {&amp;quot;forma&amp;quot;: &amp;quot;PIX&amp;quot;}\n\n&#34;}], &#34;testes/pytest/test_logs.py::test_rq08_toda_resposta_tem_request_id&#34;: [{&#34;extras&#34;: [], &#34;result&#34;: &#34;Passed&#34;, &#34;testId&#34;: &#34;testes/pytest/test_logs.py::test_rq08_toda_resposta_tem_request_id&#34;, &#34;duration&#34;: &#34;383 ms&#34;, &#34;resultsTableRow&#34;: [&#34;&lt;td class=\&#34;col-result\&#34;&gt;Passed&lt;/td&gt;&#34;, &#34;&lt;td class=\&#34;col-testId\&#34;&gt;testes/pytest/test_logs.py::test_rq08_toda_resposta_tem_request_id&lt;/td&gt;&#34;, &#34;&lt;td class=\&#34;col-duration\&#34;&gt;383 ms&lt;/td&gt;&#34;, &#34;&lt;td class=\&#34;col-links\&#34;&gt;&lt;/td&gt;&#34;], &#34;log&#34;: &#34;------------------------------ Captured log call -------------------------------\nINFO     raizes:__init__.py:35 7e7b2ad9-8579-442a-8e7a-bbcd6cfd8b70 GET /unidades/1/cardapio 200 \nINFO     raizes:__init__.py:35 d9590e38-c027-4215-9827-109ba195a1e9 POST /pedidos 422 {}\nINFO     raizes:__init__.py:35 15af2b79-071b-45fb-86c3-3df8634c678c GET /pedidos/999 404 \nINFO     raizes:__init__.py:35 3252159d-e3d9-44cf-96fc-84fe08d5451d POST /login 401 {}\n\n&#34;}], &#34;testes/pytest/test_logs.py::test_nf03_cabecalhos_de_seguranca&#34;: [{&#34;extras&#34;: [], &#34;result&#34;: &#34;Passed&#34;, &#34;testId&#34;: &#34;testes/pytest/test_logs.py::test_nf03_cabecalhos_de_seguranca&#34;, &#34;duration&#34;: &#34;454 ms&#34;, &#34;resultsTableRow&#34;: [&#34;&lt;td class=\&#34;col-result\&#34;&gt;Passed&lt;/td&gt;&#34;, &#34;&lt;td class=\&#34;col-testId\&#34;&gt;testes/pytest/test_logs.py::test_nf03_cabecalhos_de_seguranca&lt;/td&gt;&#34;, &#34;&lt;td class=\&#34;col-duration\&#34;&gt;454 ms&lt;/td&gt;&#34;, &#34;&lt;td class=\&#34;col-links\&#34;&gt;&lt;/td&gt;&#34;], &#34;log&#34;: &#34;------------------------------ Captured log call -------------------------------\nINFO     raizes:__init__.py:35 385418f4-3e73-4ec6-9f8f-eeec02bd241e GET / 200\n\n&#34;}], &#34;testes/pytest/test_logs.py::test_mascarar_cpf&#34;: [{&#34;extras&#34;: [], &#34;result&#34;: &#34;Passed&#34;, &#34;testId&#34;: &#34;testes/pytest/test_logs.py::test_mascarar_cpf&#34;, &#34;duration&#34;: &#34;1 ms&#34;, &#34;resultsTableRow&#34;: [&#34;&lt;td class=\&#34;col-result\&#34;&gt;Passed&lt;/td&gt;&#34;, &#34;&lt;td class=\&#34;col-testId\&#34;&gt;testes/pytest/test_logs.py::test_mascarar_cpf&lt;/td&gt;&#34;, &#34;&lt;td class=\&#34;col-duration\&#34;&gt;1 ms&lt;/td&gt;&#34;, &#34;&lt;td class=\&#34;col-links\&#34;&gt;&lt;/td&gt;&#34;], &#34;log&#34;: &#34;No log output captured.&#34;}], &#34;testes/pytest/test_logs.py::test_mascarar_email&#34;: [{&#34;extras&#34;: [], &#34;result&#34;: &#34;Passed&#34;, &#34;testId&#34;: &#34;testes/pytest/test_logs.py::test_mascarar_email&#34;, &#34;duration&#34;: &#34;1 ms&#34;, &#34;resultsTableRow&#34;: [&#34;&lt;td class=\&#34;col-result\&#34;&gt;Passed&lt;/td&gt;&#34;, &#34;&lt;td class=\&#34;col-testId\&#34;&gt;testes/pytest/test_logs.py::test_mascarar_email&lt;/td&gt;&#34;, &#34;&lt;td class=\&#34;col-duration\&#34;&gt;1 ms&lt;/td&gt;&#34;, &#34;&lt;td class=\&#34;col-links\&#34;&gt;&lt;/td&gt;&#34;], &#34;log&#34;: &#34;No log output captured.&#34;}], &#34;testes/pytest/test_logs.py::test_mascarar_telefone&#34;: [{&#34;extras&#34;: [], &#34;result&#34;: &#34;Passed&#34;, &#34;testId&#34;: &#34;testes/pytest/test_logs.py::test_mascarar_telefone&#34;, &#34;duration&#34;: &#34;1 ms&#34;, &#34;resultsTableRow&#34;: [&#34;&lt;td class=\&#34;col-result\&#34;&gt;Passed&lt;/td&gt;&#34;, &#34;&lt;td class=\&#34;col-testId\&#34;&gt;testes/pytest/test_logs.py::test_mascarar_telefone&lt;/td&gt;&#34;, &#34;&lt;td class=\&#34;col-duration\&#34;&gt;1 ms&lt;/td&gt;&#34;, &#34;&lt;td class=\&#34;col-links\&#34;&gt;&lt;/td&gt;&#34;], &#34;log&#34;: &#34;No log output captured.&#34;}], &#34;testes/pytest/test_pagamento.py::test_ct04_pagamento_aprovado&#34;: [{&#34;extras&#34;: [], &#34;result&#34;: &#34;Passed&#34;, &#34;testId&#34;: &#34;testes/pytest/test_pagamento.py::test_ct04_pagamento_aprovado&#34;, &#34;duration&#34;: &#34;445 ms&#34;, &#34;resultsTableRow&#34;: [&#34;&lt;td class=\&#34;col-result\&#34;&gt;Passed&lt;/td&gt;&#34;, &#34;&lt;td class=\&#34;col-testId\&#34;&gt;testes/pytest/test_pagamento.py::test_ct04_pagamento_aprovado&lt;/td&gt;&#34;, &#34;&lt;td class=\&#34;col-duration\&#34;&gt;445 ms&lt;/td&gt;&#34;, &#34;&lt;td class=\&#34;col-links\&#34;&gt;&lt;/td&gt;&#34;], &#34;log&#34;: &#34;------------------------------ Captured log call -------------------------------\nINFO     raizes:__init__.py:35 d48bf6b2-9378-4889-8dfe-9e946dde24aa POST /pedidos 201 {&amp;quot;canal&amp;quot;: &amp;quot;PICKUP&amp;quot;, &amp;quot;itens&amp;quot;: [{&amp;quot;produto_id&amp;quot;: 1, &amp;quot;quantidade&amp;quot;: 2}], &amp;quot;telefone&amp;quot;: &amp;quot;(**) *****-8888&amp;quot;, &amp;quot;unidade_id&amp;quot;: 1}\nINFO     raizes:mensagens_mock.py:7 AVISO para (**) *****-8888: Pedido 1 pago. C\u00f3digo de retirada: 7EXEAR\nINFO     raizes:__init__.py:35 6907cdae-e001-4998-b213-1b8b8e8a1ce5 POST /pedidos/1/pagamento 200 {&amp;quot;forma&amp;quot;: &amp;quot;PIX&amp;quot;, &amp;quot;simular&amp;quot;: &amp;quot;APROVADO&amp;quot;}\n\n&#34;}], &#34;testes/pytest/test_pagamento.py::test_ct05_pagamento_recusado&#34;: [{&#34;extras&#34;: [], &#34;result&#34;: &#34;Passed&#34;, &#34;testId&#34;: &#34;testes/pytest/test_pagamento.py::test_ct05_pagamento_recusado&#34;, &#34;duration&#34;: &#34;439 ms&#34;, &#34;resultsTableRow&#34;: [&#34;&lt;td class=\&#34;col-result\&#34;&gt;Passed&lt;/td&gt;&#34;, &#34;&lt;td class=\&#34;col-testId\&#34;&gt;testes/pytest/test_pagamento.py::test_ct05_pagamento_recusado&lt;/td&gt;&#34;, &#34;&lt;td class=\&#34;col-duration\&#34;&gt;439 ms&lt;/td&gt;&#34;, &#34;&lt;td class=\&#34;col-links\&#34;&gt;&lt;/td&gt;&#34;], &#34;log&#34;: &#34;------------------------------ Captured log call -------------------------------\nINFO     raizes:__init__.py:35 dd787738-5123-4515-8098-8a249d92131b POST /pedidos 201 {&amp;quot;canal&amp;quot;: &amp;quot;PICKUP&amp;quot;, &amp;quot;itens&amp;quot;: [{&amp;quot;produto_id&amp;quot;: 1, &amp;quot;quantidade&amp;quot;: 2}], &amp;quot;telefone&amp;quot;: &amp;quot;(**) *****-8888&amp;quot;, &amp;quot;unidade_id&amp;quot;: 1}\nINFO     raizes:__init__.py:35 52f4f8c1-44b7-4593-98e9-7d79da8da684 POST /pedidos/1/pagamento 402 {&amp;quot;forma&amp;quot;: &amp;quot;PIX&amp;quot;, &amp;quot;simular&amp;quot;: &amp;quot;RECUSADO&amp;quot;}\nINFO     raizes:__init__.py:35 5784b8f4-d63a-43a0-9211-d811bf617ff8 GET /pedidos/1 200\n\n&#34;}], &#34;testes/pytest/test_pagamento.py::test_ct05_tentar_de_novo_depois_de_recusado&#34;: [{&#34;extras&#34;: [], &#34;result&#34;: &#34;Passed&#34;, &#34;testId&#34;: &#34;testes/pytest/test_pagamento.py::test_ct05_tentar_de_novo_depois_de_recusado&#34;, &#34;duration&#34;: &#34;393 ms&#34;, &#34;resultsTableRow&#34;: [&#34;&lt;td class=\&#34;col-result\&#34;&gt;Passed&lt;/td&gt;&#34;, &#34;&lt;td class=\&#34;col-testId\&#34;&gt;testes/pytest/test_pagamento.py::test_ct05_tentar_de_novo_depois_de_recusado&lt;/td&gt;&#34;, &#34;&lt;td class=\&#34;col-duration\&#34;&gt;393 ms&lt;/td&gt;&#34;, &#34;&lt;td class=\&#34;col-links\&#34;&gt;&lt;/td&gt;&#34;], &#34;log&#34;: &#34;------------------------------ Captured log call -------------------------------\nINFO     raizes:__init__.py:35 49a4968b-15d3-45b2-8f31-fd6ccfd11ea2 POST /pedidos 201 {&amp;quot;canal&amp;quot;: &amp;quot;PICKUP&amp;quot;, &amp;quot;itens&amp;quot;: [{&amp;quot;produto_id&amp;quot;: 1, &amp;quot;quantidade&amp;quot;: 2}], &amp;quot;telefone&amp;quot;: &amp;quot;(**) *****-8888&amp;quot;, &amp;quot;unidade_id&amp;quot;: 1}\nINFO     raizes:__init__.py:35 d8d71fb3-bfb8-4a30-a4e2-a443b5dfc525 POST /pedidos/1/pagamento 402 {&amp;quot;forma&amp;quot;: &amp;quot;PIX&amp;quot;, &amp;quot;simular&amp;quot;: &amp;quot;RECUSADO&amp;quot;}\nINFO     raizes:mensagens_mock.py:7 AVISO para (**) *****-8888: Pedido 1 pago. C\u00f3digo de retirada: HC3JIS\nINFO     raizes:__init__.py:35 01cc5b05-233c-4df8-8001-383bd207a180 POST /pedidos/1/pagamento 200 {&amp;quot;forma&amp;quot;: &amp;quot;PIX&amp;quot;, &amp;quot;simular&amp;quot;: &amp;quot;APROVADO&amp;quot;}\n\n&#34;}], &#34;testes/pytest/test_pagamento.py::test_ct06_servico_de_pagamento_sem_resposta&#34;: [{&#34;extras&#34;: [], &#34;result&#34;: &#34;Passed&#34;, &#34;testId&#34;: &#34;testes/pytest/test_pagamento.py::test_ct06_servico_de_pagamento_sem_resposta&#34;, &#34;duration&#34;: &#34;393 ms&#34;, &#34;resultsTableRow&#34;: [&#34;&lt;td class=\&#34;col-result\&#34;&gt;Passed&lt;/td&gt;&#34;, &#34;&lt;td class=\&#34;col-testId\&#34;&gt;testes/pytest/test_pagamento.py::test_ct06_servico_de_pagamento_sem_resposta&lt;/td&gt;&#34;, &#34;&lt;td class=\&#34;col-duration\&#34;&gt;393 ms&lt;/td&gt;&#34;, &#34;&lt;td class=\&#34;col-links\&#34;&gt;&lt;/td&gt;&#34;], &#34;log&#34;: &#34;------------------------------ Captured log call -------------------------------\nINFO     raizes:__init__.py:35 87d3e5f3-7976-47ca-95a6-45ee07d3096a POST /pedidos 201 {&amp;quot;canal&amp;quot;: &amp;quot;PICKUP&amp;quot;, &amp;quot;itens&amp;quot;: [{&amp;quot;produto_id&amp;quot;: 1, &amp;quot;quantidade&amp;quot;: 2}], &amp;quot;telefone&amp;quot;: &amp;quot;(**) *****-8888&amp;quot;, &amp;quot;unidade_id&amp;quot;: 1}\nINFO     raizes:__init__.py:35 145b42e8-c9f1-4cfe-9723-464a8ca1e1de POST /pedidos/1/pagamento 202 {&amp;quot;forma&amp;quot;: &amp;quot;PIX&amp;quot;, &amp;quot;simular&amp;quot;: &amp;quot;TIMEOUT&amp;quot;}\nINFO     raizes:__init__.py:35 a3242c2b-955d-456a-b332-7925c6f41c2d POST /pedidos/1/pagamento 409 {&amp;quot;forma&amp;quot;: &amp;quot;PIX&amp;quot;, &amp;quot;simular&amp;quot;: &amp;quot;APROVADO&amp;quot;}\nINFO     raizes:__init__.py:35 e062d093-a39c-405f-84ae-b83debcefbe3 GET /pedidos/1 200\n\n&#34;}], &#34;testes/pytest/test_pagamento.py::test_pagamento_com_mesma_chave_nao_cobra_duas_vezes&#34;: [{&#34;extras&#34;: [], &#34;result&#34;: &#34;Passed&#34;, &#34;testId&#34;: &#34;testes/pytest/test_pagamento.py::test_pagamento_com_mesma_chave_nao_cobra_duas_vezes&#34;, &#34;duration&#34;: &#34;388 ms&#34;, &#34;resultsTableRow&#34;: [&#34;&lt;td class=\&#34;col-result\&#34;&gt;Passed&lt;/td&gt;&#34;, &#34;&lt;td class=\&#34;col-testId\&#34;&gt;testes/pytest/test_pagamento.py::test_pagamento_com_mesma_chave_nao_cobra_duas_vezes&lt;/td&gt;&#34;, &#34;&lt;td class=\&#34;col-duration\&#34;&gt;388 ms&lt;/td&gt;&#34;, &#34;&lt;td class=\&#34;col-links\&#34;&gt;&lt;/td&gt;&#34;], &#34;log&#34;: &#34;------------------------------ Captured log call -------------------------------\nINFO     raizes:__init__.py:35 a60369d6-7e1d-4d8a-acd8-e2558b83157e POST /pedidos 201 {&amp;quot;canal&amp;quot;: &amp;quot;PICKUP&amp;quot;, &amp;quot;itens&amp;quot;: [{&amp;quot;produto_id&amp;quot;: 1, &amp;quot;quantidade&amp;quot;: 2}], &amp;quot;telefone&amp;quot;: &amp;quot;(**) *****-8888&amp;quot;, &amp;quot;unidade_id&amp;quot;: 1}\nINFO     raizes:mensagens_mock.py:7 AVISO para (**) *****-8888: Pedido 1 pago. C\u00f3digo de retirada: Y8Y6O3\nINFO     raizes:__init__.py:35 891297d6-1736-4745-994b-81fbebbb8957 POST /pedidos/1/pagamento 200 {&amp;quot;forma&amp;quot;: &amp;quot;PIX&amp;quot;}\nINFO     raizes:__init__.py:35 e30cf961-32c8-427d-9fe5-a5ba227903cb POST /pedidos/1/pagamento 200 {&amp;quot;forma&amp;quot;: &amp;quot;PIX&amp;quot;}\n\n&#34;}], &#34;testes/pytest/test_pagamento.py::test_pedido_pago_nao_pode_ser_pago_de_novo&#34;: [{&#34;extras&#34;: [], &#34;result&#34;: &#34;Passed&#34;, &#34;testId&#34;: &#34;testes/pytest/test_pagamento.py::test_pedido_pago_nao_pode_ser_pago_de_novo&#34;, &#34;duration&#34;: &#34;389 ms&#34;, &#34;resultsTableRow&#34;: [&#34;&lt;td class=\&#34;col-result\&#34;&gt;Passed&lt;/td&gt;&#34;, &#34;&lt;td class=\&#34;col-testId\&#34;&gt;testes/pytest/test_pagamento.py::test_pedido_pago_nao_pode_ser_pago_de_novo&lt;/td&gt;&#34;, &#34;&lt;td class=\&#34;col-duration\&#34;&gt;389 ms&lt;/td&gt;&#34;, &#34;&lt;td class=\&#34;col-links\&#34;&gt;&lt;/td&gt;&#34;], &#34;log&#34;: &#34;------------------------------ Captured log call -------------------------------\nINFO     raizes:__init__.py:35 81448e78-dac5-446b-8c21-f394d180f27c POST /pedidos 201 {&amp;quot;canal&amp;quot;: &amp;quot;PICKUP&amp;quot;, &amp;quot;itens&amp;quot;: [{&amp;quot;produto_id&amp;quot;: 1, &amp;quot;quantidade&amp;quot;: 2}], &amp;quot;telefone&amp;quot;: &amp;quot;(**) *****-8888&amp;quot;, &amp;quot;unidade_id&amp;quot;: 1}\nINFO     raizes:mensagens_mock.py:7 AVISO para (**) *****-8888: Pedido 1 pago. C\u00f3digo de retirada: 01G7WC\nINFO     raizes:__init__.py:35 4299e6df-91db-49aa-b90b-fdd334ba4246 POST /pedidos/1/pagamento 200 {&amp;quot;forma&amp;quot;: &amp;quot;PIX&amp;quot;}\nINFO     raizes:__init__.py:35 37e48cd5-7a94-47a9-af21-74423da9f15c POST /pedidos/1/pagamento 409 {&amp;quot;forma&amp;quot;: &amp;quot;PIX&amp;quot;}\n\n&#34;}], &#34;testes/pytest/test_pagamento.py::test_forma_de_pagamento_vai_para_o_mock&#34;: [{&#34;extras&#34;: [], &#34;result&#34;: &#34;Passed&#34;, &#34;testId&#34;: &#34;testes/pytest/test_pagamento.py::test_forma_de_pagamento_vai_para_o_mock&#34;, &#34;duration&#34;: &#34;393 ms&#34;, &#34;resultsTableRow&#34;: [&#34;&lt;td class=\&#34;col-result\&#34;&gt;Passed&lt;/td&gt;&#34;, &#34;&lt;td class=\&#34;col-testId\&#34;&gt;testes/pytest/test_pagamento.py::test_forma_de_pagamento_vai_para_o_mock&lt;/td&gt;&#34;, &#34;&lt;td class=\&#34;col-duration\&#34;&gt;393 ms&lt;/td&gt;&#34;, &#34;&lt;td class=\&#34;col-links\&#34;&gt;&lt;/td&gt;&#34;], &#34;log&#34;: &#34;------------------------------ Captured log call -------------------------------\nINFO     raizes:__init__.py:35 cb366051-f4f7-487d-a792-76c0c7cebaee POST /pedidos 201 {&amp;quot;canal&amp;quot;: &amp;quot;PICKUP&amp;quot;, &amp;quot;itens&amp;quot;: [{&amp;quot;produto_id&amp;quot;: 1, &amp;quot;quantidade&amp;quot;: 2}], &amp;quot;telefone&amp;quot;: &amp;quot;(**) *****-8888&amp;quot;, &amp;quot;unidade_id&amp;quot;: 1}\nINFO     raizes:mensagens_mock.py:7 AVISO para (**) *****-8888: Pedido 1 pago. C\u00f3digo de retirada: LQXA01\nINFO     raizes:__init__.py:35 f059e1f8-bfc1-4aad-802d-60620e89b336 POST /pedidos/1/pagamento 200 {&amp;quot;forma&amp;quot;: &amp;quot;CREDITO&amp;quot;}\n\n&#34;}], &#34;testes/pytest/test_pagamento.py::test_forma_de_pagamento_invalida&#34;: [{&#34;extras&#34;: [], &#34;result&#34;: &#34;Passed&#34;, &#34;testId&#34;: &#34;testes/pytest/test_pagamento.py::test_forma_de_pagamento_invalida&#34;, &#34;duration&#34;: &#34;403 ms&#34;, &#34;resultsTableRow&#34;: [&#34;&lt;td class=\&#34;col-result\&#34;&gt;Passed&lt;/td&gt;&#34;, &#34;&lt;td class=\&#34;col-testId\&#34;&gt;testes/pytest/test_pagamento.py::test_forma_de_pagamento_invalida&lt;/td&gt;&#34;, &#34;&lt;td class=\&#34;col-duration\&#34;&gt;403 ms&lt;/td&gt;&#34;, &#34;&lt;td class=\&#34;col-links\&#34;&gt;&lt;/td&gt;&#34;], &#34;log&#34;: &#34;------------------------------ Captured log call -------------------------------\nINFO     raizes:__init__.py:35 b8066e41-bbb5-43fc-aede-6d5ad37f6b57 POST /pedidos 201 {&amp;quot;canal&amp;quot;: &amp;quot;PICKUP&amp;quot;, &amp;quot;itens&amp;quot;: [{&amp;quot;produto_id&amp;quot;: 1, &amp;quot;quantidade&amp;quot;: 2}], &amp;quot;telefone&amp;quot;: &amp;quot;(**) *****-8888&amp;quot;, &amp;quot;unidade_id&amp;quot;: 1}\nINFO     raizes:__init__.py:35 a29e34ad-cb27-4658-8e3b-f003aeb3636e POST /pedidos/1/pagamento 422 {&amp;quot;forma&amp;quot;: &amp;quot;BOLETO&amp;quot;}\n\n&#34;}], &#34;testes/pytest/test_pagamento.py::test_pagamento_sem_forma&#34;: [{&#34;extras&#34;: [], &#34;result&#34;: &#34;Passed&#34;, &#34;testId&#34;: &#34;testes/pytest/test_pagamento.py::test_pagamento_sem_forma&#34;, &#34;duration&#34;: &#34;386 ms&#34;, &#34;resultsTableRow&#34;: [&#34;&lt;td class=\&#34;col-result\&#34;&gt;Passed&lt;/td&gt;&#34;, &#34;&lt;td class=\&#34;col-testId\&#34;&gt;testes/pytest/test_pagamento.py::test_pagamento_sem_forma&lt;/td&gt;&#34;, &#34;&lt;td class=\&#34;col-duration\&#34;&gt;386 ms&lt;/td&gt;&#34;, &#34;&lt;td class=\&#34;col-links\&#34;&gt;&lt;/td&gt;&#34;], &#34;log&#34;: &#34;------------------------------ Captured log call -------------------------------\nINFO     raizes:__init__.py:35 e844d4c7-29ae-4d98-a00a-ae6ced9aaac7 POST /pedidos 201 {&amp;quot;canal&amp;quot;: &amp;quot;PICKUP&amp;quot;, &amp;quot;itens&amp;quot;: [{&amp;quot;produto_id&amp;quot;: 1, &amp;quot;quantidade&amp;quot;: 2}], &amp;quot;telefone&amp;quot;: &amp;quot;(**) *****-8888&amp;quot;, &amp;quot;unidade_id&amp;quot;: 1}\nINFO     raizes:__init__.py:35 6db95488-79fe-4ec6-a0db-5517751098dc POST /pedidos/1/pagamento 422 {}\n\n&#34;}], &#34;testes/pytest/test_pagamento.py::test_pagar_pedido_inexistente&#34;: [{&#34;extras&#34;: [], &#34;result&#34;: &#34;Passed&#34;, &#34;testId&#34;: &#34;testes/pytest/test_pagamento.py::test_pagar_pedido_inexistente&#34;, &#34;duration&#34;: &#34;375 ms&#34;, &#34;resultsTableRow&#34;: [&#34;&lt;td class=\&#34;col-result\&#34;&gt;Passed&lt;/td&gt;&#34;, &#34;&lt;td class=\&#34;col-testId\&#34;&gt;testes/pytest/test_pagamento.py::test_pagar_pedido_inexistente&lt;/td&gt;&#34;, &#34;&lt;td class=\&#34;col-duration\&#34;&gt;375 ms&lt;/td&gt;&#34;, &#34;&lt;td class=\&#34;col-links\&#34;&gt;&lt;/td&gt;&#34;], &#34;log&#34;: &#34;------------------------------ Captured log call -------------------------------\nINFO     raizes:__init__.py:35 cb9aad84-9ceb-4aa5-9adc-890620640e37 POST /pedidos/999/pagamento 404 {&amp;quot;forma&amp;quot;: &amp;quot;PIX&amp;quot;}\n\n&#34;}], &#34;testes/pytest/test_pagamento.py::test_ct12_sem_adesao_a_fidelidade&#34;: [{&#34;extras&#34;: [], &#34;result&#34;: &#34;Passed&#34;, &#34;testId&#34;: &#34;testes/pytest/test_pagamento.py::test_ct12_sem_adesao_a_fidelidade&#34;, &#34;duration&#34;: &#34;388 ms&#34;, &#34;resultsTableRow&#34;: [&#34;&lt;td class=\&#34;col-result\&#34;&gt;Passed&lt;/td&gt;&#34;, &#34;&lt;td class=\&#34;col-testId\&#34;&gt;testes/pytest/test_pagamento.py::test_ct12_sem_adesao_a_fidelidade&lt;/td&gt;&#34;, &#34;&lt;td class=\&#34;col-duration\&#34;&gt;388 ms&lt;/td&gt;&#34;, &#34;&lt;td class=\&#34;col-links\&#34;&gt;&lt;/td&gt;&#34;], &#34;log&#34;: &#34;------------------------------ Captured log call -------------------------------\nINFO     raizes:__init__.py:35 4870c3bb-941e-4385-af40-548828f9ece0 POST /pedidos 201 {&amp;quot;canal&amp;quot;: &amp;quot;APP&amp;quot;, &amp;quot;itens&amp;quot;: [{&amp;quot;produto_id&amp;quot;: 1, &amp;quot;quantidade&amp;quot;: 2}], &amp;quot;telefone&amp;quot;: &amp;quot;(**) *****-8888&amp;quot;, &amp;quot;unidade_id&amp;quot;: 1}\nINFO     raizes:__init__.py:35 867cd937-7605-404a-97f8-e647a4db8667 POST /pedidos/1/pagamento 200 {&amp;quot;forma&amp;quot;: &amp;quot;PIX&amp;quot;}\n\n&#34;}], &#34;testes/pytest/test_pagamento.py::test_ct12_com_adesao_ganha_pontos&#34;: [{&#34;extras&#34;: [], &#34;result&#34;: &#34;Passed&#34;, &#34;testId&#34;: &#34;testes/pytest/test_pagamento.py::test_ct12_com_adesao_ganha_pontos&#34;, &#34;duration&#34;: &#34;389 ms&#34;, &#34;resultsTableRow&#34;: [&#34;&lt;td class=\&#34;col-result\&#34;&gt;Passed&lt;/td&gt;&#34;, &#34;&lt;td class=\&#34;col-testId\&#34;&gt;testes/pytest/test_pagamento.py::test_ct12_com_adesao_ganha_pontos&lt;/td&gt;&#34;, &#34;&lt;td class=\&#34;col-duration\&#34;&gt;389 ms&lt;/td&gt;&#34;, &#34;&lt;td class=\&#34;col-links\&#34;&gt;&lt;/td&gt;&#34;], &#34;log&#34;: &#34;------------------------------ Captured log call -------------------------------\nINFO     raizes:__init__.py:35 1b4f6a25-99d5-4355-8910-451b6a7228c1 POST /pedidos 201 {&amp;quot;canal&amp;quot;: &amp;quot;APP&amp;quot;, &amp;quot;fidelidade&amp;quot;: true, &amp;quot;itens&amp;quot;: [{&amp;quot;produto_id&amp;quot;: 1, &amp;quot;quantidade&amp;quot;: 2}], &amp;quot;telefone&amp;quot;: &amp;quot;(**) *****-8888&amp;quot;, &amp;quot;unidade_id&amp;quot;: 1}\nINFO     raizes:__init__.py:35 6d825d1d-13a8-4ac2-8345-6d7740597d34 POST /pedidos/1/pagamento 200 {&amp;quot;forma&amp;quot;: &amp;quot;PIX&amp;quot;}\n\n&#34;}], &#34;testes/pytest/test_pedidos.py::test_ct01_criar_pedido_pickup&#34;: [{&#34;extras&#34;: [], &#34;result&#34;: &#34;Passed&#34;, &#34;testId&#34;: &#34;testes/pytest/test_pedidos.py::test_ct01_criar_pedido_pickup&#34;, &#34;duration&#34;: &#34;379 ms&#34;, &#34;resultsTableRow&#34;: [&#34;&lt;td class=\&#34;col-result\&#34;&gt;Passed&lt;/td&gt;&#34;, &#34;&lt;td class=\&#34;col-testId\&#34;&gt;testes/pytest/test_pedidos.py::test_ct01_criar_pedido_pickup&lt;/td&gt;&#34;, &#34;&lt;td class=\&#34;col-duration\&#34;&gt;379 ms&lt;/td&gt;&#34;, &#34;&lt;td class=\&#34;col-links\&#34;&gt;&lt;/td&gt;&#34;], &#34;log&#34;: &#34;------------------------------ Captured log call -------------------------------\nINFO     raizes:__init__.py:35 4422b2af-5019-4e2a-b41f-a93d1846fbce GET /unidades/1/cardapio 200 \nINFO     raizes:__init__.py:35 3c7881b0-2e0c-49b9-b83d-52b9aeb5bea7 POST /pedidos 201 {&amp;quot;canal&amp;quot;: &amp;quot;PICKUP&amp;quot;, &amp;quot;itens&amp;quot;: [{&amp;quot;produto_id&amp;quot;: 1, &amp;quot;quantidade&amp;quot;: 2}], &amp;quot;telefone&amp;quot;: &amp;quot;(**) *****-8888&amp;quot;, &amp;quot;unidade_id&amp;quot;: 1}\nINFO     raizes:__init__.py:35 dffbadee-c520-4a36-8533-3ccb0f1b91ce GET /unidades/1/cardapio 200\n\n&#34;}], &#34;testes/pytest/test_pedidos.py::test_ct02_produto_sem_estoque&#34;: [{&#34;extras&#34;: [], &#34;result&#34;: &#34;Passed&#34;, &#34;testId&#34;: &#34;testes/pytest/test_pedidos.py::test_ct02_produto_sem_estoque&#34;, &#34;duration&#34;: &#34;374 ms&#34;, &#34;resultsTableRow&#34;: [&#34;&lt;td class=\&#34;col-result\&#34;&gt;Passed&lt;/td&gt;&#34;, &#34;&lt;td class=\&#34;col-testId\&#34;&gt;testes/pytest/test_pedidos.py::test_ct02_produto_sem_estoque&lt;/td&gt;&#34;, &#34;&lt;td class=\&#34;col-duration\&#34;&gt;374 ms&lt;/td&gt;&#34;, &#34;&lt;td class=\&#34;col-links\&#34;&gt;&lt;/td&gt;&#34;], &#34;log&#34;: &#34;------------------------------ Captured log call -------------------------------\nINFO     raizes:__init__.py:35 17dc38d5-5f61-488d-a539-3956cee4a59d POST /pedidos 409 {&amp;quot;canal&amp;quot;: &amp;quot;APP&amp;quot;, &amp;quot;itens&amp;quot;: [{&amp;quot;produto_id&amp;quot;: 2, &amp;quot;quantidade&amp;quot;: 1}], &amp;quot;unidade_id&amp;quot;: 1}\n\n&#34;}], &#34;testes/pytest/test_pedidos.py::test_ct03_quantidade_zero&#34;: [{&#34;extras&#34;: [], &#34;result&#34;: &#34;Passed&#34;, &#34;testId&#34;: &#34;testes/pytest/test_pedidos.py::test_ct03_quantidade_zero&#34;, &#34;duration&#34;: &#34;386 ms&#34;, &#34;resultsTableRow&#34;: [&#34;&lt;td class=\&#34;col-result\&#34;&gt;Passed&lt;/td&gt;&#34;, &#34;&lt;td class=\&#34;col-testId\&#34;&gt;testes/pytest/test_pedidos.py::test_ct03_quantidade_zero&lt;/td&gt;&#34;, &#34;&lt;td class=\&#34;col-duration\&#34;&gt;386 ms&lt;/td&gt;&#34;, &#34;&lt;td class=\&#34;col-links\&#34;&gt;&lt;/td&gt;&#34;], &#34;log&#34;: &#34;------------------------------ Captured log call -------------------------------\nINFO     raizes:__init__.py:35 3a061e8a-3294-48da-a205-806e80e51956 POST /pedidos 422 {&amp;quot;canal&amp;quot;: &amp;quot;APP&amp;quot;, &amp;quot;itens&amp;quot;: [{&amp;quot;produto_id&amp;quot;: 1, &amp;quot;quantidade&amp;quot;: 0}], &amp;quot;unidade_id&amp;quot;: 1}\nINFO     raizes:__init__.py:35 744fbddc-441c-4134-9450-a29945535531 GET /unidades/1/cardapio 200\n\n&#34;}], &#34;testes/pytest/test_pedidos.py::test_ct07_mesma_chave_de_idempotencia&#34;: [{&#34;extras&#34;: [], &#34;result&#34;: &#34;Passed&#34;, &#34;testId&#34;: &#34;testes/pytest/test_pedidos.py::test_ct07_mesma_chave_de_idempotencia&#34;, &#34;duration&#34;: &#34;387 ms&#34;, &#34;resultsTableRow&#34;: [&#34;&lt;td class=\&#34;col-result\&#34;&gt;Passed&lt;/td&gt;&#34;, &#34;&lt;td class=\&#34;col-testId\&#34;&gt;testes/pytest/test_pedidos.py::test_ct07_mesma_chave_de_idempotencia&lt;/td&gt;&#34;, &#34;&lt;td class=\&#34;col-duration\&#34;&gt;387 ms&lt;/td&gt;&#34;, &#34;&lt;td class=\&#34;col-links\&#34;&gt;&lt;/td&gt;&#34;], &#34;log&#34;: &#34;------------------------------ Captured log call -------------------------------\nINFO     raizes:__init__.py:35 e9044dd9-1eae-4cef-8fba-bea22ae391e1 POST /pedidos 201 {&amp;quot;canal&amp;quot;: &amp;quot;APP&amp;quot;, &amp;quot;itens&amp;quot;: [{&amp;quot;produto_id&amp;quot;: 1, &amp;quot;quantidade&amp;quot;: 2}], &amp;quot;telefone&amp;quot;: &amp;quot;(**) *****-8888&amp;quot;, &amp;quot;unidade_id&amp;quot;: 1}\nINFO     raizes:__init__.py:35 617c5d27-60c6-4dde-a4ee-a8457fd69462 POST /pedidos 201 {&amp;quot;canal&amp;quot;: &amp;quot;APP&amp;quot;, &amp;quot;itens&amp;quot;: [{&amp;quot;produto_id&amp;quot;: 1, &amp;quot;quantidade&amp;quot;: 2}], &amp;quot;telefone&amp;quot;: &amp;quot;(**) *****-8888&amp;quot;, &amp;quot;unidade_id&amp;quot;: 1}\nINFO     raizes:__init__.py:35 0bb90fe9-4dde-4f0e-9ba5-50926d89c9e4 GET /unidades/1/cardapio 200\n\n&#34;}], &#34;testes/pytest/test_pedidos.py::test_ct08_dois_pedidos_ao_mesmo_tempo&#34;: [{&#34;extras&#34;: [], &#34;result&#34;: &#34;Passed&#34;, &#34;testId&#34;: &#34;testes/pytest/test_pedidos.py::test_ct08_dois_pedidos_ao_mesmo_tempo&#34;, &#34;duration&#34;: &#34;399 ms&#34;, &#34;resultsTableRow&#34;: [&#34;&lt;td class=\&#34;col-result\&#34;&gt;Passed&lt;/td&gt;&#34;, &#34;&lt;td class=\&#34;col-testId\&#34;&gt;testes/pytest/test_pedidos.py::test_ct08_dois_pedidos_ao_mesmo_tempo&lt;/td&gt;&#34;, &#34;&lt;td class=\&#34;col-duration\&#34;&gt;399 ms&lt;/td&gt;&#34;, &#34;&lt;td class=\&#34;col-links\&#34;&gt;&lt;/td&gt;&#34;], &#34;log&#34;: &#34;------------------------------ Captured log call -------------------------------\nINFO     raizes:__init__.py:35 5e7de6d0-5148-45eb-a668-d1a16a2f48f8 POST /pedidos 201 {&amp;quot;canal&amp;quot;: &amp;quot;TOTEM&amp;quot;, &amp;quot;itens&amp;quot;: [{&amp;quot;produto_id&amp;quot;: 3, &amp;quot;quantidade&amp;quot;: 1}], &amp;quot;unidade_id&amp;quot;: 2}\nINFO     raizes:__init__.py:35 ee4c97a5-0d7f-4b9e-ac1b-9dcd36e5a056 POST /pedidos 409 {&amp;quot;canal&amp;quot;: &amp;quot;APP&amp;quot;, &amp;quot;itens&amp;quot;: [{&amp;quot;produto_id&amp;quot;: 3, &amp;quot;quantidade&amp;quot;: 1}], &amp;quot;unidade_id&amp;quot;: 2}\n\n&#34;}], &#34;testes/pytest/test_pedidos.py::test_ct09_pedido_no_totem_sem_dados_pessoais&#34;: [{&#34;extras&#34;: [], &#34;result&#34;: &#34;Passed&#34;, &#34;testId&#34;: &#34;testes/pytest/test_pedidos.py::test_ct09_pedido_no_totem_sem_dados_pessoais&#34;, &#34;duration&#34;: &#34;383 ms&#34;, &#34;resultsTableRow&#34;: [&#34;&lt;td class=\&#34;col-result\&#34;&gt;Passed&lt;/td&gt;&#34;, &#34;&lt;td class=\&#34;col-testId\&#34;&gt;testes/pytest/test_pedidos.py::test_ct09_pedido_no_totem_sem_dados_pessoais&lt;/td&gt;&#34;, &#34;&lt;td class=\&#34;col-duration\&#34;&gt;383 ms&lt;/td&gt;&#34;, &#34;&lt;td class=\&#34;col-links\&#34;&gt;&lt;/td&gt;&#34;], &#34;log&#34;: &#34;------------------------------ Captured log call -------------------------------\nINFO     raizes:__init__.py:35 6190b104-f087-45cb-8b24-7015b5724f77 POST /pedidos 201 {&amp;quot;canal&amp;quot;: &amp;quot;TOTEM&amp;quot;, &amp;quot;cpf&amp;quot;: &amp;quot;***.***.***-**&amp;quot;, &amp;quot;itens&amp;quot;: [{&amp;quot;produto_id&amp;quot;: 1, &amp;quot;quantidade&amp;quot;: 1}], &amp;quot;nome_chamada&amp;quot;: &amp;quot;Z\\u00e9&amp;quot;, &amp;quot;unidade_id&amp;quot;: 1}\n\n&#34;}], &#34;testes/pytest/test_pedidos.py::test_ct09_totem_sem_nome&#34;: [{&#34;extras&#34;: [], &#34;result&#34;: &#34;Passed&#34;, &#34;testId&#34;: &#34;testes/pytest/test_pedidos.py::test_ct09_totem_sem_nome&#34;, &#34;duration&#34;: &#34;384 ms&#34;, &#34;resultsTableRow&#34;: [&#34;&lt;td class=\&#34;col-result\&#34;&gt;Passed&lt;/td&gt;&#34;, &#34;&lt;td class=\&#34;col-testId\&#34;&gt;testes/pytest/test_pedidos.py::test_ct09_totem_sem_nome&lt;/td&gt;&#34;, &#34;&lt;td class=\&#34;col-duration\&#34;&gt;384 ms&lt;/td&gt;&#34;, &#34;&lt;td class=\&#34;col-links\&#34;&gt;&lt;/td&gt;&#34;], &#34;log&#34;: &#34;------------------------------ Captured log call -------------------------------\nINFO     raizes:__init__.py:35 3015fa25-9969-49e2-921f-7653432aabc6 POST /pedidos 201 {&amp;quot;canal&amp;quot;: &amp;quot;TOTEM&amp;quot;, &amp;quot;itens&amp;quot;: [{&amp;quot;produto_id&amp;quot;: 1, &amp;quot;quantidade&amp;quot;: 1}], &amp;quot;unidade_id&amp;quot;: 1}\n\n&#34;}], &#34;testes/pytest/test_pedidos.py::test_ct10_atendente_desconto_acima_do_limite&#34;: [{&#34;extras&#34;: [], &#34;result&#34;: &#34;Passed&#34;, &#34;testId&#34;: &#34;testes/pytest/test_pedidos.py::test_ct10_atendente_desconto_acima_do_limite&#34;, &#34;duration&#34;: &#34;501 ms&#34;, &#34;resultsTableRow&#34;: [&#34;&lt;td class=\&#34;col-result\&#34;&gt;Passed&lt;/td&gt;&#34;, &#34;&lt;td class=\&#34;col-testId\&#34;&gt;testes/pytest/test_pedidos.py::test_ct10_atendente_desconto_acima_do_limite&lt;/td&gt;&#34;, &#34;&lt;td class=\&#34;col-duration\&#34;&gt;501 ms&lt;/td&gt;&#34;, &#34;&lt;td class=\&#34;col-links\&#34;&gt;&lt;/td&gt;&#34;], &#34;log&#34;: &#34;------------------------------ Captured log call -------------------------------\nINFO     raizes:__init__.py:35 4c1dc653-f4d6-4d81-aa96-97a827e221b7 POST /login 200 {&amp;quot;login&amp;quot;: &amp;quot;atendente&amp;quot;, &amp;quot;senha&amp;quot;: &amp;quot;senha123&amp;quot;}\nINFO     raizes:__init__.py:35 3dbe5dcc-79d6-4533-b7b3-c4d315d3cbd3 POST /pedidos 403 {&amp;quot;canal&amp;quot;: &amp;quot;BALCAO&amp;quot;, &amp;quot;desconto&amp;quot;: 15, &amp;quot;itens&amp;quot;: [{&amp;quot;produto_id&amp;quot;: 1, &amp;quot;quantidade&amp;quot;: 1}], &amp;quot;unidade_id&amp;quot;: 1}\nINFO     raizes:__init__.py:35 516faae5-5f6b-4ca2-9307-abab836e878e GET /unidades/1/cardapio 200\n\n&#34;}], &#34;testes/pytest/test_pedidos.py::test_ct10_gerente_pode_dar_desconto_maior&#34;: [{&#34;extras&#34;: [], &#34;result&#34;: &#34;Passed&#34;, &#34;testId&#34;: &#34;testes/pytest/test_pedidos.py::test_ct10_gerente_pode_dar_desconto_maior&#34;, &#34;duration&#34;: &#34;492 ms&#34;, &#34;resultsTableRow&#34;: [&#34;&lt;td class=\&#34;col-result\&#34;&gt;Passed&lt;/td&gt;&#34;, &#34;&lt;td class=\&#34;col-testId\&#34;&gt;testes/pytest/test_pedidos.py::test_ct10_gerente_pode_dar_desconto_maior&lt;/td&gt;&#34;, &#34;&lt;td class=\&#34;col-duration\&#34;&gt;492 ms&lt;/td&gt;&#34;, &#34;&lt;td class=\&#34;col-links\&#34;&gt;&lt;/td&gt;&#34;], &#34;log&#34;: &#34;------------------------------ Captured log call -------------------------------\nINFO     raizes:__init__.py:35 8c045170-d420-448b-b12c-16e162d2b647 POST /login 200 {&amp;quot;login&amp;quot;: &amp;quot;gerente&amp;quot;, &amp;quot;senha&amp;quot;: &amp;quot;senha123&amp;quot;}\nINFO     raizes:__init__.py:35 4366e64d-1ac5-41c5-8a70-65fbf81e5f40 POST /pedidos 201 {&amp;quot;canal&amp;quot;: &amp;quot;BALCAO&amp;quot;, &amp;quot;desconto&amp;quot;: 15, &amp;quot;itens&amp;quot;: [{&amp;quot;produto_id&amp;quot;: 1, &amp;quot;quantidade&amp;quot;: 1}], &amp;quot;unidade_id&amp;quot;: 1}\n\n&#34;}], &#34;testes/pytest/test_pedidos.py::test_balcao_sem_login&#34;: [{&#34;extras&#34;: [], &#34;result&#34;: &#34;Passed&#34;, &#34;testId&#34;: &#34;testes/pytest/test_pedidos.py::test_balcao_sem_login&#34;, &#34;duration&#34;: &#34;371 ms&#34;, &#34;resultsTableRow&#34;: [&#34;&lt;td class=\&#34;col-result\&#34;&gt;Passed&lt;/td&gt;&#34;, &#34;&lt;td class=\&#34;col-testId\&#34;&gt;testes/pytest/test_pedidos.py::test_balcao_sem_login&lt;/td&gt;&#34;, &#34;&lt;td class=\&#34;col-duration\&#34;&gt;371 ms&lt;/td&gt;&#34;, &#34;&lt;td class=\&#34;col-links\&#34;&gt;&lt;/td&gt;&#34;], &#34;log&#34;: &#34;------------------------------ Captured log call -------------------------------\nINFO     raizes:__init__.py:35 3729cdcf-71e5-4578-82ca-94a5d693cbcf POST /pedidos 401 {&amp;quot;canal&amp;quot;: &amp;quot;BALCAO&amp;quot;, &amp;quot;itens&amp;quot;: [{&amp;quot;produto_id&amp;quot;: 1, &amp;quot;quantidade&amp;quot;: 1}], &amp;quot;unidade_id&amp;quot;: 1}\n\n&#34;}], &#34;testes/pytest/test_pedidos.py::test_pickup_sem_telefone&#34;: [{&#34;extras&#34;: [], &#34;result&#34;: &#34;Passed&#34;, &#34;testId&#34;: &#34;testes/pytest/test_pedidos.py::test_pickup_sem_telefone&#34;, &#34;duration&#34;: &#34;366 ms&#34;, &#34;resultsTableRow&#34;: [&#34;&lt;td class=\&#34;col-result\&#34;&gt;Passed&lt;/td&gt;&#34;, &#34;&lt;td class=\&#34;col-testId\&#34;&gt;testes/pytest/test_pedidos.py::test_pickup_sem_telefone&lt;/td&gt;&#34;, &#34;&lt;td class=\&#34;col-duration\&#34;&gt;366 ms&lt;/td&gt;&#34;, &#34;&lt;td class=\&#34;col-links\&#34;&gt;&lt;/td&gt;&#34;], &#34;log&#34;: &#34;------------------------------ Captured log call -------------------------------\nINFO     raizes:__init__.py:35 b9308812-6b69-4c86-a5b5-d63d4337b342 POST /pedidos 422 {&amp;quot;canal&amp;quot;: &amp;quot;PICKUP&amp;quot;, &amp;quot;itens&amp;quot;: [{&amp;quot;produto_id&amp;quot;: 1, &amp;quot;quantidade&amp;quot;: 1}], &amp;quot;unidade_id&amp;quot;: 1}\n\n&#34;}], &#34;testes/pytest/test_pedidos.py::test_pickup_telefone_sem_11_numeros&#34;: [{&#34;extras&#34;: [], &#34;result&#34;: &#34;Passed&#34;, &#34;testId&#34;: &#34;testes/pytest/test_pedidos.py::test_pickup_telefone_sem_11_numeros&#34;, &#34;duration&#34;: &#34;376 ms&#34;, &#34;resultsTableRow&#34;: [&#34;&lt;td class=\&#34;col-result\&#34;&gt;Passed&lt;/td&gt;&#34;, &#34;&lt;td class=\&#34;col-testId\&#34;&gt;testes/pytest/test_pedidos.py::test_pickup_telefone_sem_11_numeros&lt;/td&gt;&#34;, &#34;&lt;td class=\&#34;col-duration\&#34;&gt;376 ms&lt;/td&gt;&#34;, &#34;&lt;td class=\&#34;col-links\&#34;&gt;&lt;/td&gt;&#34;], &#34;log&#34;: &#34;------------------------------ Captured log call -------------------------------\nINFO     raizes:__init__.py:35 ce61e539-2bbc-4daf-9578-e0a1ca9405d9 POST /pedidos 422 {&amp;quot;canal&amp;quot;: &amp;quot;PICKUP&amp;quot;, &amp;quot;itens&amp;quot;: [{&amp;quot;produto_id&amp;quot;: 1, &amp;quot;quantidade&amp;quot;: 1}], &amp;quot;telefone&amp;quot;: &amp;quot;(**) *****-8888&amp;quot;, &amp;quot;unidade_id&amp;quot;: 1}\nINFO     raizes:__init__.py:35 c756a2e5-379a-42ce-8788-ecdaa41d3b0b POST /pedidos 422 {&amp;quot;canal&amp;quot;: &amp;quot;PICKUP&amp;quot;, &amp;quot;itens&amp;quot;: [{&amp;quot;produto_id&amp;quot;: 1, &amp;quot;quantidade&amp;quot;: 1}], &amp;quot;telefone&amp;quot;: &amp;quot;(**) *****-88887&amp;quot;, &amp;quot;unidade_id&amp;quot;: 1}\nINFO     raizes:__init__.py:35 40c7b7c3-7fd2-4e02-8642-380a633fc076 POST /pedidos 422 {&amp;quot;canal&amp;quot;: &amp;quot;PICKUP&amp;quot;, &amp;quot;itens&amp;quot;: [{&amp;quot;produto_id&amp;quot;: 1, &amp;quot;quantidade&amp;quot;: 1}], &amp;quot;telefone&amp;quot;: &amp;quot;81 abc&amp;quot;, &amp;quot;unidade_id&amp;quot;: 1}\n\n&#34;}], &#34;testes/pytest/test_pedidos.py::test_canal_invalido&#34;: [{&#34;extras&#34;: [], &#34;result&#34;: &#34;Passed&#34;, &#34;testId&#34;: &#34;testes/pytest/test_pedidos.py::test_canal_invalido&#34;, &#34;duration&#34;: &#34;388 ms&#34;, &#34;resultsTableRow&#34;: [&#34;&lt;td class=\&#34;col-result\&#34;&gt;Passed&lt;/td&gt;&#34;, &#34;&lt;td class=\&#34;col-testId\&#34;&gt;testes/pytest/test_pedidos.py::test_canal_invalido&lt;/td&gt;&#34;, &#34;&lt;td class=\&#34;col-duration\&#34;&gt;388 ms&lt;/td&gt;&#34;, &#34;&lt;td class=\&#34;col-links\&#34;&gt;&lt;/td&gt;&#34;], &#34;log&#34;: &#34;------------------------------ Captured log call -------------------------------\nINFO     raizes:__init__.py:35 0198a149-d948-4833-9708-fe7b7e74a94e POST /pedidos 422 {&amp;quot;canal&amp;quot;: &amp;quot;FAX&amp;quot;, &amp;quot;itens&amp;quot;: [{&amp;quot;produto_id&amp;quot;: 1, &amp;quot;quantidade&amp;quot;: 1}], &amp;quot;telefone&amp;quot;: &amp;quot;(**) *****-8888&amp;quot;, &amp;quot;unidade_id&amp;quot;: 1}\n\n&#34;}], &#34;testes/pytest/test_pedidos.py::test_item_com_observacao&#34;: [{&#34;extras&#34;: [], &#34;result&#34;: &#34;Passed&#34;, &#34;testId&#34;: &#34;testes/pytest/test_pedidos.py::test_item_com_observacao&#34;, &#34;duration&#34;: &#34;376 ms&#34;, &#34;resultsTableRow&#34;: [&#34;&lt;td class=\&#34;col-result\&#34;&gt;Passed&lt;/td&gt;&#34;, &#34;&lt;td class=\&#34;col-testId\&#34;&gt;testes/pytest/test_pedidos.py::test_item_com_observacao&lt;/td&gt;&#34;, &#34;&lt;td class=\&#34;col-duration\&#34;&gt;376 ms&lt;/td&gt;&#34;, &#34;&lt;td class=\&#34;col-links\&#34;&gt;&lt;/td&gt;&#34;], &#34;log&#34;: &#34;------------------------------ Captured log call -------------------------------\nINFO     raizes:__init__.py:35 0927cc68-476d-4e2b-bf7f-84972a5e8a81 POST /pedidos 201 {&amp;quot;canal&amp;quot;: &amp;quot;PICKUP&amp;quot;, &amp;quot;itens&amp;quot;: [{&amp;quot;observacao&amp;quot;: &amp;quot;Sem queijo&amp;quot;, &amp;quot;produto_id&amp;quot;: 1, &amp;quot;quantidade&amp;quot;: 3}], &amp;quot;telefone&amp;quot;: &amp;quot;(**) *****-8888&amp;quot;, &amp;quot;unidade_id&amp;quot;: 1}\n\n&#34;}], &#34;testes/pytest/test_pedidos.py::test_observacao_muito_grande&#34;: [{&#34;extras&#34;: [], &#34;result&#34;: &#34;Passed&#34;, &#34;testId&#34;: &#34;testes/pytest/test_pedidos.py::test_observacao_muito_grande&#34;, &#34;duration&#34;: &#34;374 ms&#34;, &#34;resultsTableRow&#34;: [&#34;&lt;td class=\&#34;col-result\&#34;&gt;Passed&lt;/td&gt;&#34;, &#34;&lt;td class=\&#34;col-testId\&#34;&gt;testes/pytest/test_pedidos.py::test_observacao_muito_grande&lt;/td&gt;&#34;, &#34;&lt;td class=\&#34;col-duration\&#34;&gt;374 ms&lt;/td&gt;&#34;, &#34;&lt;td class=\&#34;col-links\&#34;&gt;&lt;/td&gt;&#34;], &#34;log&#34;: &#34;------------------------------ Captured log call -------------------------------\nINFO     raizes:__init__.py:35 9e93917b-22fe-4da7-a357-696f38d4b02a POST /pedidos 422 {&amp;quot;canal&amp;quot;: &amp;quot;PICKUP&amp;quot;, &amp;quot;itens&amp;quot;: [{&amp;quot;observacao&amp;quot;: &amp;quot;aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa&amp;quot;, &amp;quot;produto_id&amp;quot;: 1, &amp;quot;quantidade&amp;quot;: 1}], &amp;quot;telefone&amp;quot;: &amp;quot;(**) *****-8888&amp;quot;, &amp;quot;unidade_id&amp;quot;: 1}\n\n&#34;}], &#34;testes/pytest/test_pedidos.py::test_cardapio_marca_produto_sazonal&#34;: [{&#34;extras&#34;: [], &#34;result&#34;: &#34;Passed&#34;, &#34;testId&#34;: &#34;testes/pytest/test_pedidos.py::test_cardapio_marca_produto_sazonal&#34;, &#34;duration&#34;: &#34;378 ms&#34;, &#34;resultsTableRow&#34;: [&#34;&lt;td class=\&#34;col-result\&#34;&gt;Passed&lt;/td&gt;&#34;, &#34;&lt;td class=\&#34;col-testId\&#34;&gt;testes/pytest/test_pedidos.py::test_cardapio_marca_produto_sazonal&lt;/td&gt;&#34;, &#34;&lt;td class=\&#34;col-duration\&#34;&gt;378 ms&lt;/td&gt;&#34;, &#34;&lt;td class=\&#34;col-links\&#34;&gt;&lt;/td&gt;&#34;], &#34;log&#34;: &#34;------------------------------ Captured log call -------------------------------\nINFO     raizes:__init__.py:35 015cf5d4-6b37-4fc0-bdbc-833d8bad4348 GET /unidades/1/cardapio 200\n\n&#34;}], &#34;testes/pytest/test_pedidos.py::test_cardapio_mostra_so_produtos_disponiveis&#34;: [{&#34;extras&#34;: [], &#34;result&#34;: &#34;Passed&#34;, &#34;testId&#34;: &#34;testes/pytest/test_pedidos.py::test_cardapio_mostra_so_produtos_disponiveis&#34;, &#34;duration&#34;: &#34;378 ms&#34;, &#34;resultsTableRow&#34;: [&#34;&lt;td class=\&#34;col-result\&#34;&gt;Passed&lt;/td&gt;&#34;, &#34;&lt;td class=\&#34;col-testId\&#34;&gt;testes/pytest/test_pedidos.py::test_cardapio_mostra_so_produtos_disponiveis&lt;/td&gt;&#34;, &#34;&lt;td class=\&#34;col-duration\&#34;&gt;378 ms&lt;/td&gt;&#34;, &#34;&lt;td class=\&#34;col-links\&#34;&gt;&lt;/td&gt;&#34;], &#34;log&#34;: &#34;------------------------------ Captured log call -------------------------------\nINFO     raizes:__init__.py:35 a4904c9d-3d3e-4eb4-9214-3d411bf3e168 GET /unidades/1/cardapio 200\n\n&#34;}], &#34;testes/pytest/test_reserva.py::test_rn01_reserva_vencida_devolve_estoque&#34;: [{&#34;extras&#34;: [], &#34;result&#34;: &#34;Passed&#34;, &#34;testId&#34;: &#34;testes/pytest/test_reserva.py::test_rn01_reserva_vencida_devolve_estoque&#34;, &#34;duration&#34;: &#34;379 ms&#34;, &#34;resultsTableRow&#34;: [&#34;&lt;td class=\&#34;col-result\&#34;&gt;Passed&lt;/td&gt;&#34;, &#34;&lt;td class=\&#34;col-testId\&#34;&gt;testes/pytest/test_reserva.py::test_rn01_reserva_vencida_devolve_estoque&lt;/td&gt;&#34;, &#34;&lt;td class=\&#34;col-duration\&#34;&gt;379 ms&lt;/td&gt;&#34;, &#34;&lt;td class=\&#34;col-links\&#34;&gt;&lt;/td&gt;&#34;], &#34;log&#34;: &#34;------------------------------ Captured log call -------------------------------\nINFO     raizes:__init__.py:35 d3eed0cf-0c5d-4708-b28b-ed28b30604e1 POST /pedidos 201 {&amp;quot;canal&amp;quot;: &amp;quot;PICKUP&amp;quot;, &amp;quot;itens&amp;quot;: [{&amp;quot;produto_id&amp;quot;: 1, &amp;quot;quantidade&amp;quot;: 3}], &amp;quot;telefone&amp;quot;: &amp;quot;(**) *****-8888&amp;quot;, &amp;quot;unidade_id&amp;quot;: 1}\n\n&#34;}], &#34;testes/pytest/test_reserva.py::test_rf06_cancelamento_registrado_na_auditoria&#34;: [{&#34;extras&#34;: [], &#34;result&#34;: &#34;Passed&#34;, &#34;testId&#34;: &#34;testes/pytest/test_reserva.py::test_rf06_cancelamento_registrado_na_auditoria&#34;, &#34;duration&#34;: &#34;384 ms&#34;, &#34;resultsTableRow&#34;: [&#34;&lt;td class=\&#34;col-result\&#34;&gt;Passed&lt;/td&gt;&#34;, &#34;&lt;td class=\&#34;col-testId\&#34;&gt;testes/pytest/test_reserva.py::test_rf06_cancelamento_registrado_na_auditoria&lt;/td&gt;&#34;, &#34;&lt;td class=\&#34;col-duration\&#34;&gt;384 ms&lt;/td&gt;&#34;, &#34;&lt;td class=\&#34;col-links\&#34;&gt;&lt;/td&gt;&#34;], &#34;log&#34;: &#34;------------------------------ Captured log call -------------------------------\nINFO     raizes:__init__.py:35 7fb8541b-ad75-422e-a8cf-ec6d1ad389b7 POST /pedidos 201 {&amp;quot;canal&amp;quot;: &amp;quot;PICKUP&amp;quot;, &amp;quot;itens&amp;quot;: [{&amp;quot;produto_id&amp;quot;: 1, &amp;quot;quantidade&amp;quot;: 1}], &amp;quot;telefone&amp;quot;: &amp;quot;(**) *****-8888&amp;quot;, &amp;quot;unidade_id&amp;quot;: 1}\n\n&#34;}]}, &#34;renderCollapsed&#34;: [&#34;passed&#34;], &#34;initialSort&#34;: &#34;result&#34;, &#34;title&#34;: &#34;relatorio_pytest.html&#34;}"></div>
+    <script>
+      (function(){function r(e,n,t){function o(i,f){if(!n[i]){if(!e[i]){var c="function"==typeof require&&require;if(!f&&c)return c(i,!0);if(u)return u(i,!0);var a=new Error("Cannot find module '"+i+"'");throw a.code="MODULE_NOT_FOUND",a}var p=n[i]={exports:{}};e[i][0].call(p.exports,function(r){var n=e[i][1][r];return o(n||r)},p,p.exports,r,e,n,t)}return n[i].exports}for(var u="function"==typeof require&&require,i=0;i<t.length;i++)o(t[i]);return o}return r})()({1:[function(require,module,exports){
+const { getCollapsedCategory, setCollapsedIds } = require('./storage.js')
+
+class DataManager {
+    setManager(data) {
+        const collapsedCategories = [...getCollapsedCategory(data.renderCollapsed)]
+        const collapsedIds = []
+        const tests = Object.values(data.tests).flat().map((test, index) => {
+            const collapsed = collapsedCategories.includes(test.result.toLowerCase())
+            const id = `test_${index}`
+            if (collapsed) {
+                collapsedIds.push(id)
+            }
+            return {
+                ...test,
+                id,
+                collapsed,
+            }
+        })
+        const dataBlob = { ...data, tests }
+        this.data = { ...dataBlob }
+        this.renderData = { ...dataBlob }
+        setCollapsedIds(collapsedIds)
+    }
+
+    get allData() {
+        return { ...this.data }
+    }
+
+    resetRender() {
+        this.renderData = { ...this.data }
+    }
+
+    setRender(data) {
+        this.renderData.tests = [...data]
+    }
+
+    toggleCollapsedItem(id) {
+        this.renderData.tests = this.renderData.tests.map((test) =>
+            test.id === id ? { ...test, collapsed: !test.collapsed } : test,
+        )
+    }
+
+    set allCollapsed(collapsed) {
+        this.renderData = { ...this.renderData, tests: [...this.renderData.tests.map((test) => (
+            { ...test, collapsed }
+        ))] }
+    }
+
+    get testSubset() {
+        return [...this.renderData.tests]
+    }
+
+    get environment() {
+        return this.renderData.environment
+    }
+
+    get initialSort() {
+        return this.data.initialSort
+    }
+}
+
+module.exports = {
+    manager: new DataManager(),
+}
+
+},{"./storage.js":8}],2:[function(require,module,exports){
+const mediaViewer = require('./mediaviewer.js')
+const templateEnvRow = document.getElementById('template_environment_row')
+const templateResult = document.getElementById('template_results-table__tbody')
+
+function htmlToElements(html) {
+    const temp = document.createElement('template')
+    temp.innerHTML = html
+    return temp.content.childNodes
+}
+
+const find = (selector, elem) => {
+    if (!elem) {
+        elem = document
+    }
+    return elem.querySelector(selector)
+}
+
+const findAll = (selector, elem) => {
+    if (!elem) {
+        elem = document
+    }
+    return [...elem.querySelectorAll(selector)]
+}
+
+const dom = {
+    getStaticRow: (key, value) => {
+        const envRow = templateEnvRow.content.cloneNode(true)
+        const isObj = typeof value === 'object' && value !== null
+        const values = isObj ? Object.keys(value).map((k) => `${k}: ${value[k]}`) : null
+
+        const valuesElement = htmlToElements(
+            values ? `<ul>${values.map((val) => `<li>${val}</li>`).join('')}<ul>` : `<div>${value}</div>`)[0]
+        const td = findAll('td', envRow)
+        td[0].textContent = key
+        td[1].appendChild(valuesElement)
+
+        return envRow
+    },
+    getResultTBody: ({ testId, id, log, extras, resultsTableRow, tableHtml, result, collapsed }) => {
+        const resultBody = templateResult.content.cloneNode(true)
+        resultBody.querySelector('tbody').classList.add(result.toLowerCase())
+        resultBody.querySelector('tbody').id = testId
+        resultBody.querySelector('.collapsible').dataset.id = id
+
+        resultsTableRow.forEach((html) => {
+            const t = document.createElement('template')
+            t.innerHTML = html
+            resultBody.querySelector('.collapsible').appendChild(t.content)
+        })
+
+        if (log) {
+            // Wrap lines starting with "E" with span.error to color those lines red
+            const wrappedLog = log.replace(/^E.*$/gm, (match) => `<span class="error">${match}</span>`)
+            resultBody.querySelector('.log').innerHTML = wrappedLog
+        } else {
+            resultBody.querySelector('.log').remove()
+        }
+
+        if (collapsed) {
+            resultBody.querySelector('.collapsible > td')?.classList.add('collapsed')
+            resultBody.querySelector('.extras-row').classList.add('hidden')
+        } else {
+            resultBody.querySelector('.collapsible > td')?.classList.remove('collapsed')
+        }
+
+        const media = []
+        extras?.forEach(({ name, format_type, content }) => {
+            if (['image', 'video'].includes(format_type)) {
+                media.push({ path: content, name, format_type })
+            }
+
+            if (format_type === 'html') {
+                resultBody.querySelector('.extraHTML').insertAdjacentHTML('beforeend', `<div>${content}</div>`)
+            }
+        })
+        mediaViewer.setup(resultBody, media)
+
+        // Add custom html from the pytest_html_results_table_html hook
+        tableHtml?.forEach((item) => {
+            resultBody.querySelector('td[class="extra"]').insertAdjacentHTML('beforeend', item)
+        })
+
+        return resultBody
+    },
+}
+
+module.exports = {
+    dom,
+    htmlToElements,
+    find,
+    findAll,
+}
+
+},{"./mediaviewer.js":6}],3:[function(require,module,exports){
+const { manager } = require('./datamanager.js')
+const { doSort } = require('./sort.js')
+const storageModule = require('./storage.js')
+
+const getFilteredSubSet = (filter) =>
+    manager.allData.tests.filter(({ result }) => filter.includes(result.toLowerCase()))
+
+const doInitFilter = () => {
+    const currentFilter = storageModule.getVisible()
+    const filteredSubset = getFilteredSubSet(currentFilter)
+    manager.setRender(filteredSubset)
+}
+
+const doFilter = (type, show) => {
+    if (show) {
+        storageModule.showCategory(type)
+    } else {
+        storageModule.hideCategory(type)
+    }
+
+    const currentFilter = storageModule.getVisible()
+    const filteredSubset = getFilteredSubSet(currentFilter)
+    manager.setRender(filteredSubset)
+
+    const sortColumn = storageModule.getSort()
+    doSort(sortColumn, true)
+}
+
+module.exports = {
+    doFilter,
+    doInitFilter,
+}
+
+},{"./datamanager.js":1,"./sort.js":7,"./storage.js":8}],4:[function(require,module,exports){
+const { redraw, bindEvents, renderStatic } = require('./main.js')
+const { doInitFilter } = require('./filter.js')
+const { doInitSort } = require('./sort.js')
+const { manager } = require('./datamanager.js')
+const data = JSON.parse(document.getElementById('data-container').dataset.jsonblob)
+
+function init() {
+    manager.setManager(data)
+    doInitFilter()
+    doInitSort()
+    renderStatic()
+    redraw()
+    bindEvents()
+}
+
+init()
+
+},{"./datamanager.js":1,"./filter.js":3,"./main.js":5,"./sort.js":7}],5:[function(require,module,exports){
+const { dom, find, findAll } = require('./dom.js')
+const { manager } = require('./datamanager.js')
+const { doSort } = require('./sort.js')
+const { doFilter } = require('./filter.js')
+const {
+    getVisible,
+    getCollapsedIds,
+    setCollapsedIds,
+    getSort,
+    getSortDirection,
+    possibleFilters,
+} = require('./storage.js')
+
+const removeChildren = (node) => {
+    while (node.firstChild) {
+        node.removeChild(node.firstChild)
+    }
+}
+
+const renderStatic = () => {
+    const renderEnvironmentTable = () => {
+        const environment = manager.environment
+        const rows = Object.keys(environment).map((key) => dom.getStaticRow(key, environment[key]))
+        const table = document.getElementById('environment')
+        removeChildren(table)
+        rows.forEach((row) => table.appendChild(row))
+    }
+    renderEnvironmentTable()
+}
+
+const addItemToggleListener = (elem) => {
+    elem.addEventListener('click', ({ target }) => {
+        const id = target.parentElement.dataset.id
+        manager.toggleCollapsedItem(id)
+
+        const collapsedIds = getCollapsedIds()
+        if (collapsedIds.includes(id)) {
+            const updated = collapsedIds.filter((item) => item !== id)
+            setCollapsedIds(updated)
+        } else {
+            collapsedIds.push(id)
+            setCollapsedIds(collapsedIds)
+        }
+        redraw()
+    })
+}
+
+const renderContent = (tests) => {
+    const sortAttr = getSort(manager.initialSort)
+    const sortAsc = JSON.parse(getSortDirection())
+    const rows = tests.map(dom.getResultTBody)
+    const table = document.getElementById('results-table')
+    const tableHeader = document.getElementById('results-table-head')
+
+    const newTable = document.createElement('table')
+    newTable.id = 'results-table'
+
+    // remove all sorting classes and set the relevant
+    findAll('.sortable', tableHeader).forEach((elem) => elem.classList.remove('asc', 'desc'))
+    tableHeader.querySelector(`.sortable[data-column-type="${sortAttr}"]`)?.classList.add(sortAsc ? 'desc' : 'asc')
+    newTable.appendChild(tableHeader)
+
+    if (!rows.length) {
+        const emptyTable = document.getElementById('template_results-table__body--empty').content.cloneNode(true)
+        newTable.appendChild(emptyTable)
+    } else {
+        rows.forEach((row) => {
+            if (!!row) {
+                findAll('.collapsible td:not(.col-links', row).forEach(addItemToggleListener)
+                find('.logexpander', row).addEventListener('click',
+                    (evt) => evt.target.parentNode.classList.toggle('expanded'),
+                )
+                newTable.appendChild(row)
+            }
+        })
+    }
+
+    table.replaceWith(newTable)
+}
+
+const renderDerived = () => {
+    const currentFilter = getVisible()
+    possibleFilters.forEach((result) => {
+        const input = document.querySelector(`input[data-test-result="${result}"]`)
+        input.checked = currentFilter.includes(result)
+    })
+}
+
+const bindEvents = () => {
+    const filterColumn = (evt) => {
+        const { target: element } = evt
+        const { testResult } = element.dataset
+
+        doFilter(testResult, element.checked)
+        const collapsedIds = getCollapsedIds()
+        const updated = manager.renderData.tests.map((test) => {
+            return {
+                ...test,
+                collapsed: collapsedIds.includes(test.id),
+            }
+        })
+        manager.setRender(updated)
+        redraw()
+    }
+
+    const header = document.getElementById('environment-header')
+    header.addEventListener('click', () => {
+        const table = document.getElementById('environment')
+        table.classList.toggle('hidden')
+        header.classList.toggle('collapsed')
+    })
+
+    findAll('input[name="filter_checkbox"]').forEach((elem) => {
+        elem.addEventListener('click', filterColumn)
+    })
+
+    findAll('.sortable').forEach((elem) => {
+        elem.addEventListener('click', (evt) => {
+            const { target: element } = evt
+            const { columnType } = element.dataset
+            doSort(columnType)
+            redraw()
+        })
+    })
+
+    document.getElementById('show_all_details').addEventListener('click', () => {
+        manager.allCollapsed = false
+        setCollapsedIds([])
+        redraw()
+    })
+    document.getElementById('hide_all_details').addEventListener('click', () => {
+        manager.allCollapsed = true
+        const allIds = manager.renderData.tests.map((test) => test.id)
+        setCollapsedIds(allIds)
+        redraw()
+    })
+}
+
+const redraw = () => {
+    const { testSubset } = manager
+
+    renderContent(testSubset)
+    renderDerived()
+}
+
+module.exports = {
+    redraw,
+    bindEvents,
+    renderStatic,
+}
+
+},{"./datamanager.js":1,"./dom.js":2,"./filter.js":3,"./sort.js":7,"./storage.js":8}],6:[function(require,module,exports){
+class MediaViewer {
+    constructor(assets) {
+        this.assets = assets
+        this.index = 0
+    }
+
+    nextActive() {
+        this.index = this.index === this.assets.length - 1 ? 0 : this.index + 1
+        return [this.activeFile, this.index]
+    }
+
+    prevActive() {
+        this.index = this.index === 0 ? this.assets.length - 1 : this.index -1
+        return [this.activeFile, this.index]
+    }
+
+    get currentIndex() {
+        return this.index
+    }
+
+    get activeFile() {
+        return this.assets[this.index]
+    }
+}
+
+
+const setup = (resultBody, assets) => {
+    if (!assets.length) {
+        resultBody.querySelector('.media').classList.add('hidden')
+        return
+    }
+
+    const mediaViewer = new MediaViewer(assets)
+    const container = resultBody.querySelector('.media-container')
+    const leftArrow = resultBody.querySelector('.media-container__nav--left')
+    const rightArrow = resultBody.querySelector('.media-container__nav--right')
+    const mediaName = resultBody.querySelector('.media__name')
+    const counter = resultBody.querySelector('.media__counter')
+    const imageEl = resultBody.querySelector('img')
+    const sourceEl = resultBody.querySelector('source')
+    const videoEl = resultBody.querySelector('video')
+
+    const setImg = (media, index) => {
+        if (media?.format_type === 'image') {
+            imageEl.src = media.path
+
+            imageEl.classList.remove('hidden')
+            videoEl.classList.add('hidden')
+        } else if (media?.format_type === 'video') {
+            sourceEl.src = media.path
+
+            videoEl.classList.remove('hidden')
+            imageEl.classList.add('hidden')
+        }
+
+        mediaName.innerText = media?.name
+        counter.innerText = `${index + 1} / ${assets.length}`
+    }
+    setImg(mediaViewer.activeFile, mediaViewer.currentIndex)
+
+    const moveLeft = () => {
+        const [media, index] = mediaViewer.prevActive()
+        setImg(media, index)
+    }
+    const doRight = () => {
+        const [media, index] = mediaViewer.nextActive()
+        setImg(media, index)
+    }
+    const openImg = () => {
+        window.open(mediaViewer.activeFile.path, '_blank')
+    }
+    if (assets.length === 1) {
+        container.classList.add('media-container--fullscreen')
+    } else {
+        leftArrow.addEventListener('click', moveLeft)
+        rightArrow.addEventListener('click', doRight)
+    }
+    imageEl.addEventListener('click', openImg)
+}
+
+module.exports = {
+    setup,
+}
+
+},{}],7:[function(require,module,exports){
+const { manager } = require('./datamanager.js')
+const storageModule = require('./storage.js')
+
+const genericSort = (list, key, ascending, customOrder) => {
+    let sorted
+    if (customOrder) {
+        sorted = list.sort((a, b) => {
+            const aValue = a.result.toLowerCase()
+            const bValue = b.result.toLowerCase()
+
+            const aIndex = customOrder.findIndex((item) => item.toLowerCase() === aValue)
+            const bIndex = customOrder.findIndex((item) => item.toLowerCase() === bValue)
+
+            // Compare the indices to determine the sort order
+            return aIndex - bIndex
+        })
+    } else {
+        sorted = list.sort((a, b) => a[key] === b[key] ? 0 : a[key] > b[key] ? 1 : -1)
+    }
+
+    if (ascending) {
+        sorted.reverse()
+    }
+    return sorted
+}
+
+const durationSort = (list, ascending) => {
+    const parseDuration = (duration) => {
+        if (duration.includes(':')) {
+            // If it's in the format "HH:mm:ss"
+            const [hours, minutes, seconds] = duration.split(':').map(Number)
+            return (hours * 3600 + minutes * 60 + seconds) * 1000
+        } else {
+            // If it's in the format "nnn ms"
+            return parseInt(duration)
+        }
+    }
+    const sorted = list.sort((a, b) => parseDuration(a['duration']) - parseDuration(b['duration']))
+    if (ascending) {
+        sorted.reverse()
+    }
+    return sorted
+}
+
+const doInitSort = () => {
+    const type = storageModule.getSort(manager.initialSort)
+    const ascending = storageModule.getSortDirection()
+    const list = manager.testSubset
+    const initialOrder = ['Error', 'Failed', 'Rerun', 'XFailed', 'XPassed', 'Skipped', 'Passed']
+
+    storageModule.setSort(type)
+    storageModule.setSortDirection(ascending)
+
+    if (type?.toLowerCase() === 'original') {
+        manager.setRender(list)
+    } else {
+        let sortedList
+        switch (type) {
+        case 'duration':
+            sortedList = durationSort(list, ascending)
+            break
+        case 'result':
+            sortedList = genericSort(list, type, ascending, initialOrder)
+            break
+        default:
+            sortedList = genericSort(list, type, ascending)
+            break
+        }
+        manager.setRender(sortedList)
+    }
+}
+
+const doSort = (type, skipDirection) => {
+    const newSortType = storageModule.getSort(manager.initialSort) !== type
+    const currentAsc = storageModule.getSortDirection()
+    let ascending
+    if (skipDirection) {
+        ascending = currentAsc
+    } else {
+        ascending = newSortType ? false : !currentAsc
+    }
+    storageModule.setSort(type)
+    storageModule.setSortDirection(ascending)
+
+    const list = manager.testSubset
+    const sortedList = type === 'duration' ? durationSort(list, ascending) : genericSort(list, type, ascending)
+    manager.setRender(sortedList)
+}
+
+module.exports = {
+    doInitSort,
+    doSort,
+}
+
+},{"./datamanager.js":1,"./storage.js":8}],8:[function(require,module,exports){
+const possibleFilters = [
+    'passed',
+    'skipped',
+    'failed',
+    'error',
+    'xfailed',
+    'xpassed',
+    'rerun',
+]
+
+const getVisible = () => {
+    const url = new URL(window.location.href)
+    const settings = new URLSearchParams(url.search).get('visible')
+    const lower = (item) => {
+        const lowerItem = item.toLowerCase()
+        if (possibleFilters.includes(lowerItem)) {
+            return lowerItem
+        }
+        return null
+    }
+    return settings === null ?
+        possibleFilters :
+        [...new Set(settings?.split(',').map(lower).filter((item) => item))]
+}
+
+const hideCategory = (categoryToHide) => {
+    const url = new URL(window.location.href)
+    const visibleParams = new URLSearchParams(url.search).get('visible')
+    const currentVisible = visibleParams ? visibleParams.split(',') : [...possibleFilters]
+    const settings = [...new Set(currentVisible)].filter((f) => f !== categoryToHide).join(',')
+
+    url.searchParams.set('visible', settings)
+    window.history.pushState({}, null, unescape(url.href))
+}
+
+const showCategory = (categoryToShow) => {
+    if (typeof window === 'undefined') {
+        return
+    }
+    const url = new URL(window.location.href)
+    const currentVisible = new URLSearchParams(url.search).get('visible')?.split(',').filter(Boolean) ||
+        [...possibleFilters]
+    const settings = [...new Set([categoryToShow, ...currentVisible])]
+    const noFilter = possibleFilters.length === settings.length || !settings.length
+
+    noFilter ? url.searchParams.delete('visible') : url.searchParams.set('visible', settings.join(','))
+    window.history.pushState({}, null, unescape(url.href))
+}
+
+const getSort = (initialSort) => {
+    const url = new URL(window.location.href)
+    let sort = new URLSearchParams(url.search).get('sort')
+    if (!sort) {
+        sort = initialSort || 'result'
+    }
+    return sort
+}
+
+const setSort = (type) => {
+    const url = new URL(window.location.href)
+    url.searchParams.set('sort', type)
+    window.history.pushState({}, null, unescape(url.href))
+}
+
+const getCollapsedCategory = (renderCollapsed) => {
+    let categories
+    if (typeof window !== 'undefined') {
+        const url = new URL(window.location.href)
+        const collapsedItems = new URLSearchParams(url.search).get('collapsed')
+        switch (true) {
+        case !renderCollapsed && collapsedItems === null:
+            categories = ['passed']
+            break
+        case collapsedItems?.length === 0 || /^["']{2}$/.test(collapsedItems):
+            categories = []
+            break
+        case /^all$/.test(collapsedItems) || collapsedItems === null && /^all$/.test(renderCollapsed):
+            categories = [...possibleFilters]
+            break
+        default:
+            categories = collapsedItems?.split(',').map((item) => item.toLowerCase()) || renderCollapsed
+            break
+        }
+    } else {
+        categories = []
+    }
+    return categories
+}
+
+const getSortDirection = () => JSON.parse(sessionStorage.getItem('sortAsc')) || false
+const setSortDirection = (ascending) => sessionStorage.setItem('sortAsc', ascending)
+
+const getCollapsedIds = () => JSON.parse(sessionStorage.getItem('collapsedIds')) || []
+const setCollapsedIds = (list) => sessionStorage.setItem('collapsedIds', JSON.stringify(list))
+
+module.exports = {
+    getVisible,
+    hideCategory,
+    showCategory,
+    getCollapsedIds,
+    setCollapsedIds,
+    getSort,
+    setSort,
+    getSortDirection,
+    setSortDirection,
+    getCollapsedCategory,
+    possibleFilters,
+}
+
+},{}]},{},[4]);
+    </script>
+  </footer>
+</html>

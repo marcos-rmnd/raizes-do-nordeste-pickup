@@ -1,0 +1,33 @@
+name: Testes
+
+on:
+  push:
+  pull_request:
+
+jobs:
+  testes:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+
+      - name: Instalar dependências
+        run: |
+          pip install -r requirements.txt
+          playwright install --with-deps chromium
+
+      - name: Testes e cobertura
+        run: pytest -v testes/pytest --cov=app --cov-fail-under=80 --html=relatorio/testes.html --self-contained-html
+
+      - name: Testes no navegador (NF04 e contraste)
+        run: pytest -v testes/playwright --html=relatorio/e2e.html --self-contained-html
+
+      - name: Guardar relatórios
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: relatorios
+          path: relatorio/

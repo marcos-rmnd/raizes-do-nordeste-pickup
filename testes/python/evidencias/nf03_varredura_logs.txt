@@ -1,0 +1,15 @@
+﻿NF03 - varredura dos logs
+Pedidos enviados com CPF, e-mail e telefone: 100
+  50 com CPF e e-mail em campos extras
+  50 com e-mail digitado no nome e CPF digitado na observação
+Linhas de log analisadas: 300
+Linhas com CPF, e-mail ou telefone completo: 0
+Respostas com o mesmo X-Request-ID enviado: 100/100
+X-Request-ID encontrados no log: 100/100
+
+Exemplo do log:
+  2026-12-08 19:50:42,442 INFO nf03-0 POST /pedidos 201 {"canal": "PICKUP", "cpf": "***.***.***-**", "email": "c***@email.com", "itens": [{"observacao": "", "produto_id": 1, "quantidade": 1}], "nome_chamada": "Cliente 0", "telefone": "(**) *****-1000", "unidade_id": 1}
+  2026-12-08 19:50:42,458 INFO AVISO para (**) *****-1000: Pedido 1 pago. Código de retirada: 9UO4E4
+  2026-12-08 19:50:42,458 INFO 1b8e2b16-66b6-467d-af11-4a6ad1af8911 POST /pedidos/1/pagamento 200 {"forma": "PIX"}
+  2026-12-08 19:50:42,458 INFO nf03-1 POST /pedidos 201 {"canal": "PICKUP", "itens": [{"observacao": "CPF na nota: ***.***.***-**", "produto_id": 1, "quantidade": 1}], "nome_chamada": "Cliente 1 c***@email.com", "telefone": "(**) *****-1001", "unidade_id": 1}
+Resultado: APROVADO

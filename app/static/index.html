@@ -1,0 +1,68 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Raízes do Nordeste - Pick-up</title>
+  <link rel="stylesheet" href="/static/estilo.css">
+</head>
+<body>
+  <header><h1><span aria-hidden="true">✸</span> Raízes do Nordeste <span aria-hidden="true">✸</span></h1></header>
+  <main>
+    <section>
+      <h2>Unidade</h2>
+      <select id="unidade" aria-label="Unidade">
+        <option value="">Selecione</option>
+        <option value="1">Recife</option>
+        <option value="2">Caruaru</option>
+      </select>
+    </section>
+
+    <section>
+      <h2>Cardápio</h2>
+      <div id="cardapio"></div>
+    </section>
+
+    <section>
+      <h2>Carrinho</h2>
+      <div id="carrinho">Nenhum item.</div>
+    </section>
+
+    <section>
+      <h2>Dados do cliente</h2>
+      <label>Nome
+        <input type="text" id="nome">
+      </label>
+      <label>Número para contato
+        <input type="tel" id="telefone" inputmode="numeric" maxlength="15" placeholder="(81) 99999-9999">
+      </label>
+      <label class="fidelidade">
+        <input type="checkbox" id="fidelidade">
+        Quero participar do programa de fidelidade
+      </label>
+      <p class="aviso">O histórico de pedidos é usado para oferecer descontos exclusivos e a participação pode ser cancelada a qualquer momento.</p>
+    </section>
+
+    <section>
+      <h2>Forma de pagamento</h2>
+      <label class="opcao"><input type="radio" name="forma" value="PIX" checked> Pix</label>
+      <label class="opcao"><input type="radio" name="forma" value="DEBITO"> Cartão de débito</label>
+      <label class="opcao"><input type="radio" name="forma" value="CREDITO"> Cartão de crédito</label>
+      <p class="aviso">Os dados do cartão são enviados diretamente à operadora e não ficam salvos no Raízes do Nordeste.</p>
+      <p id="erro" class="erro"></p>
+    </section>
+
+    <button id="confirmar" disabled>Confirmar e pagar</button>
+
+    <section id="resultado" class="escondido">
+      <h2 id="titulo-resultado"></h2>
+      <p id="resumo"></p>
+      <p id="linha-codigo">Código de retirada: <strong id="codigo"></strong></p>
+      <p class="aviso" id="mensagem"></p>
+    </section>
+  </main>
+
+  <script src="/static/pedido.js"></script>
+
+</body>
+</html>

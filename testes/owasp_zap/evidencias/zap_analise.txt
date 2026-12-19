@@ -1,0 +1,23 @@
+OWASP ZAP 2.17.1 - varredura completa (spider + ataque ativo) em http://127.0.0.1:5001/
+
+Execução 1 (zap_relatorio_execucao1.html)
+  Alto: 0 | Médio: 3 | Baixo: 2 | Informativo: 2
+  Médio: CSP ausente, site só HTTP, sem proteção contra clickjacking
+  Baixo: X-Content-Type-Options ausente, script de outro domínio
+  Correção: cabeçalhos Content-Security-Policy, X-Frame-Options e X-Content-Type-Options;
+  CSS e JavaScript da tela movidos para arquivos (estilo.css e pedido.js) para a CSP não precisar de 'unsafe-inline'.
+
+Execução 2 (zap_relatorio_execucao2.html)
+  Alto: 0 | Médio: 3 | Baixo: 1
+  Novo alerta: CSP sem a diretiva base-uri. Correção: base-uri 'self'.
+
+Execução 3 (zap_relatorio_execucao3.html) - final
+  Alto: 0 | Médio: 2 | Baixo: 1 | Informativo: 2
+  HTTP Only Site (médio): esperado no ambiente local; em produção a API fica atrás de um proxy com HTTPS.
+  CSP: style-src unsafe-inline (médio) e Cross-Domain JavaScript (baixo): não vêm da aplicação.
+  O antivírus/bloqueador AdGuard instalado no computador do teste altera as respostas, injeta o script
+  //local.adguard.org e reescreve a CSP. A aplicação envia:
+  default-src 'self'; img-src 'self' data:; frame-ancestors 'none'; form-action 'self'; base-uri 'self'
+  (conferido pelo teste test_nf03_cabecalhos_de_seguranca).
+
+Critério do NF03 (nenhum alerta alto no ZAP): ATENDIDO.
