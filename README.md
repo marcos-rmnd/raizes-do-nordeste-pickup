@@ -6,6 +6,18 @@ pedido Pick-up com reserva de estoque e pagamento simulado (mock).
 Não é o sistema completo, só o necessário para executar os testes CT01 a CT12 e NF01 a NF04
 e gerar as evidências.
 
+## Links
+
+- **Tela do pick-up funcionando:** https://raizes-do-nordeste-pickup.onrender.com/ (no plano gratuito o servidor dorme sem uso; o primeiro acesso pode levar até 1 minuto)
+- **Testes automáticos:** [aba Actions](https://github.com/marcos-rmnd/raizes-do-nordeste-pickup/actions)
+
+Relatórios online:
+
+- [Relatório do Pytest](https://marcos-rmnd.github.io/raizes-do-nordeste-pickup/testes/pytest/evidencias/relatorio_pytest.html)
+- [Cobertura](https://marcos-rmnd.github.io/raizes-do-nordeste-pickup/testes/pytest/evidencias/cobertura/index.html)
+- [NF04 no celular (Playwright)](https://marcos-rmnd.github.io/raizes-do-nordeste-pickup/testes/playwright/evidencias/relatorio_nf04.html)
+- [OWASP ZAP](https://marcos-rmnd.github.io/raizes-do-nordeste-pickup/testes/owasp_zap/evidencias/zap_relatorio_execucao3.html)
+
 ## Telas
 
 No computador:
