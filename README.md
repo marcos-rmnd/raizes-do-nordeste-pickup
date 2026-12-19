@@ -50,6 +50,7 @@ testes/              uma pasta por ferramenta, cada uma com os testes e a pasta 
   manual/            prints tirados à mão (LGPD e telas)
   conftest.py        dados e servidor usados pelo Pytest e pelo Playwright
 .github/workflows/   GitHub Actions: roda os testes e a cobertura a cada envio
+.gitattributes       marca os relatórios das pastas evidencias/ como gerados, para não contarem na barra de linguagens do GitHub
 ```
 
 ## Como rodar
@@ -147,24 +148,24 @@ Prints tirados à mão (LGPD e telas): [testes/manual/evidencias/](testes/manual
 
 Os testes Pytest ficam em [testes/pytest/](testes/pytest/). Os outros caminhos são a partir da pasta [testes/](testes/).
 
-| Cenário | Teste |
-| ------- | ----- |
-| CT01 | [test_pedidos.py](testes/pytest/test_pedidos.py)::test_ct01_criar_pedido_pickup |
-| CT02 | [test_pedidos.py](testes/pytest/test_pedidos.py)::test_ct02_produto_sem_estoque |
-| CT03 | [test_pedidos.py](testes/pytest/test_pedidos.py)::test_ct03_quantidade_zero |
-| CT04 | [test_pagamento.py](testes/pytest/test_pagamento.py)::test_ct04_pagamento_aprovado |
-| CT05 | [test_pagamento.py](testes/pytest/test_pagamento.py)::test_ct05_pagamento_recusado |
-| CT06 | [test_pagamento.py](testes/pytest/test_pagamento.py)::test_ct06_servico_de_pagamento_sem_resposta |
-| CT07 | [test_pedidos.py](testes/pytest/test_pedidos.py)::test_ct07_mesma_chave_de_idempotencia |
-| CT08 | [test_pedidos.py](testes/pytest/test_pedidos.py)::test_ct08_dois_pedidos_ao_mesmo_tempo |
-| CT09 | [test_pedidos.py](testes/pytest/test_pedidos.py)::test_ct09_pedido_no_totem_sem_dados_pessoais |
-| CT10 | [test_pedidos.py](testes/pytest/test_pedidos.py)::test_ct10_atendente_desconto_acima_do_limite |
-| CT11 | [test_login.py](testes/pytest/test_login.py)::test_ct11_bloqueio_apos_5_senhas_erradas |
-| CT12 | [test_pagamento.py](testes/pytest/test_pagamento.py)::test_ct12_sem_adesao_a_fidelidade |
-| NF01 | [k6/carga.js](testes/k6/carga.js) |
-| NF02 | [k6/pico.js](testes/k6/pico.js) |
-| NF03 | [test_logs.py](testes/pytest/test_logs.py)::test_nf03_logs_sem_dados_pessoais + [python/varrer_logs.py](testes/python/varrer_logs.py) + [OWASP ZAP](testes/owasp_zap/evidencias/) |
-| NF04 | [playwright/test_nf04_celular.py](testes/playwright/test_nf04_celular.py) |
+| Cenário | Teste                                                                                                                                                                             |
+| ------- | --------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| CT01    | [test_pedidos.py](testes/pytest/test_pedidos.py)::test_ct01_criar_pedido_pickup                                                                                                   |
+| CT02    | [test_pedidos.py](testes/pytest/test_pedidos.py)::test_ct02_produto_sem_estoque                                                                                                   |
+| CT03    | [test_pedidos.py](testes/pytest/test_pedidos.py)::test_ct03_quantidade_zero                                                                                                       |
+| CT04    | [test_pagamento.py](testes/pytest/test_pagamento.py)::test_ct04_pagamento_aprovado                                                                                                |
+| CT05    | [test_pagamento.py](testes/pytest/test_pagamento.py)::test_ct05_pagamento_recusado                                                                                                |
+| CT06    | [test_pagamento.py](testes/pytest/test_pagamento.py)::test_ct06_servico_de_pagamento_sem_resposta                                                                                 |
+| CT07    | [test_pedidos.py](testes/pytest/test_pedidos.py)::test_ct07_mesma_chave_de_idempotencia                                                                                           |
+| CT08    | [test_pedidos.py](testes/pytest/test_pedidos.py)::test_ct08_dois_pedidos_ao_mesmo_tempo                                                                                           |
+| CT09    | [test_pedidos.py](testes/pytest/test_pedidos.py)::test_ct09_pedido_no_totem_sem_dados_pessoais                                                                                    |
+| CT10    | [test_pedidos.py](testes/pytest/test_pedidos.py)::test_ct10_atendente_desconto_acima_do_limite                                                                                    |
+| CT11    | [test_login.py](testes/pytest/test_login.py)::test_ct11_bloqueio_apos_5_senhas_erradas                                                                                            |
+| CT12    | [test_pagamento.py](testes/pytest/test_pagamento.py)::test_ct12_sem_adesao_a_fidelidade                                                                                           |
+| NF01    | [k6/carga.js](testes/k6/carga.js)                                                                                                                                                 |
+| NF02    | [k6/pico.js](testes/k6/pico.js)                                                                                                                                                   |
+| NF03    | [test_logs.py](testes/pytest/test_logs.py)::test_nf03_logs_sem_dados_pessoais + [python/varrer_logs.py](testes/python/varrer_logs.py) + [OWASP ZAP](testes/owasp_zap/evidencias/) |
+| NF04    | [playwright/test_nf04_celular.py](testes/playwright/test_nf04_celular.py)                                                                                                         |
 
 ## Limitações
 
